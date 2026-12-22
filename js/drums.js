@@ -73,7 +73,7 @@ const CYM = [263, 400, 421, 474, 587, 845, 1130, 1440];
 // What makes each kit itself.
 const KIT = {
   studio: { kick: { hz: 52, top: 210, fall: 0.022, d: 0.34, drive: 1.8 }, click: 0.35, snare: [188, 331], wires: 0.19, wireHz: 3200, tom: 1, hat: 0.055, open: 0.42, hatHz: 7600, hatNoise: 0.7, low: 0 },
-  machine: { kick: { hz: 46, top: 165, fall: 0.03, d: 0.85, drive: 2.4 }, click: 0.12, snare: [180, 330], wires: 0.15, wireHz: 4200, tom: 0.85, hat: 0.05, open: 0.5, hatHz: 8200, hatNoise: 0.1, low: 0 },
+  machine: { kick: { hz: 46, top: 165, fall: 0.03, d: 0.58, drive: 2 }, click: 0.12, snare: [180, 330], wires: 0.15, wireHz: 4200, tom: 0.85, hat: 0.05, open: 0.5, hatHz: 8200, hatNoise: 0.1, low: 0 },
   street: { kick: { hz: 66, top: 150, fall: 0.035, d: 0.42, drive: 1.3 }, click: 0.18, snare: [246, 418], wires: 0.09, wireHz: 2600, tom: 1.3, hat: 0.06, open: 0.3, hatHz: 6400, hatNoise: 0.85, low: 0 },
   dust: { kick: { hz: 58, top: 140, fall: 0.028, d: 0.24, drive: 2.8 }, click: 0.08, snare: [172, 290], wires: 0.24, wireHz: 1900, tom: 0.92, hat: 0.045, open: 0.28, hatHz: 5200, hatNoise: 0.8, low: 5200 },
 };

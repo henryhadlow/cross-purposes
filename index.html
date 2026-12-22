@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cross Purposes</title>
+<meta name="description" content="A rhythm instrument for the browser. Keys choose a rhythm's job, a knob sets how far it pulls against the beat.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%23f3ead7'/%3E%3Cpath d='M16 3 27.3 22.5H4.7Z' fill='%23d5452c'/%3E%3Cpath d='M16 3 29 16 16 29 3 16Z' fill='none' stroke='%231c1a17' stroke-width='2'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body data-job="settle">
+
+<header>
+  <h1>Cross <span>Purposes</span></h1>
+  <div class="transport">
+    <button type="button" class="go" id="play" data-learn="act:play">Play</button>
+    <button type="button" class="btn" id="demo">Demo</button>
+    <label class="tempo" data-learn="tempo"><span>Tempo</span><input type="number" id="tempo" min="50" max="200" step="1" inputmode="numeric"></label>
+    <button type="button" class="btn" id="tap" data-learn="act:tap">Tap</button>
+    <div class="seg" id="metre" data-learn="metre" role="group" aria-label="Time signature"></div>
+    <label class="pick" data-learn="kit"><span>Kit</span><select id="kit"></select></label>
+  </div>
+  <button type="button" class="pill" id="midiPill">Connect MIDI</button>
+</header>
+
+<main>
+  <section class="stage" aria-label="What is playing">
+    <div class="drum">
+      <div class="seg views" id="views" role="group" aria-label="View">
+        <button type="button" data-view="circle" aria-pressed="true">Circle</button><button type="button" data-view="along" aria-pressed="false">Play along</button>
+      </div>
+      <canvas id="circle" role="img" aria-label="The bar as a circle, with a ring for each layer"></canvas>
+      <div class="along" id="along" hidden>
+        <canvas id="lanes" role="img" aria-label="Drum lanes for playing along"></canvas>
+        <p class="verdict" id="verdict" aria-live="off">Hit a pad in time with the marks.</p>
+        <div class="along-tools" id="leaveOut"><span>You play:</span></div>
+      </div>
+    </div>
+
+    <div class="now">
+      <p class="job-line"><b id="jobName">Settle</b> <span id="jobDoes"></span></p>
+      <h2 id="rhythmName">Tresillo</h2>
+      <p class="credit"><span id="rhythmNote"></span> <em id="rhythmFrom"></em></p>
+
+      <div class="tension" data-learn="tension">
+        <div class="tension-head"><label for="tension">Tension</label><span id="grooveName"></span></div>
+        <input type="range" id="tension" min="0" max="1" step="any">
+        <div class="tension-ends" aria-hidden="true"><span>with the beat</span><span>against it</span></div>
+      </div>
+
+      <div class="next" id="next"></div>
+      <div class="pull"><span id="pullLabel">Pull towards the one</span><div class="pull-bar"><i id="pullBar"></i></div></div>
+
+      <div class="land-row"><span>Changes land</span><div class="seg" id="landing" data-learn="landing" role="group" aria-label="When changes land"></div></div>
+      <p class="caption" id="caption" aria-live="polite">Press Play, or any coloured key.</p>
+    </div>
+  </section>
+
+  <section class="jobs" id="jobs" aria-label="Groove keys"></section>
+
+  <section class="octaves">
+    <div>
+      <h3>Rhythm on the knob <small>bottom octave</small></h3>
+      <div class="rungs" id="rungs"></div>
+    </div>
+    <div>
+      <h3>Hand drums and fills <small>top octave</small></h3>
+      <div class="top" id="top"></div>
+    </div>
+  </section>
+
+  <section>
+    <h3>Pads <small>two banks of eight</small></h3>
+    <div class="pads" id="pads"></div>
+  </section>
+
+  <section>
+    <h3>Layers</h3>
+    <div class="layers" id="layers"></div>
+  </section>
+
+  <section class="rack">
+    <div>
+      <h3>Feel</h3>
+      <div class="sliders" id="feel"></div>
+      <div class="row">
+        <div class="seg" id="swingGrid" data-learn="swingGrid" role="group" aria-label="Which steps swing"></div>
+        <button type="button" class="btn toggle" id="crash" data-learn="crash">Crash on landing</button>
+        <button type="button" class="btn toggle" id="latch" data-learn="latch">Keep playing</button>
+      </div>
+    </div>
+    <div>
+      <h3>Sound</h3>
+      <div class="sliders" id="fx"></div>
+    </div>
+    <div>
+      <h3>Looper</h3>
+      <div class="loops" id="loops"></div>
+      <p class="hint" id="loopHint"></p>
+    </div>
+  </section>
+
+  <details class="setup">
+    <summary>Controller and MIDI</summary>
+    <div class="setup-body">
+      <p id="midiStatus">No MIDI connected.</p>
+      <div class="row">
+        <label class="pick"><span>Controller</span><select id="profile"></select></label>
+        <label class="pick"><span>Lowest key</span><select id="base"></select></label>
+        <label class="pick"><span>Send drums to</span><select id="midiOut"></select></label>
+        <button type="button" class="btn toggle" id="learn" aria-pressed="false">Learn</button>
+      </div>
+      <p class="hint" id="learnHint">Turn on Learn, click a control on this page, then move a knob or hit a pad.</p>
+      <details><summary>Current assignments (<span id="bindCount">0</span>)</summary><ul id="bindings"></ul></details>
+    </div>
+  </details>
+
+  <details class="setup">
+    <summary>Computer keyboard, colours and sources</summary>
+    <div class="setup-body help">
+      <dl>
+        <dt><kbd>A</kbd> <kbd>W</kbd> <kbd>S</kbd> <kbd>E</kbd> <kbd>D</kbd> <kbd>F</kbd> <kbd>T</kbd> <kbd>G</kbd> <kbd>Y</kbd> <kbd>H</kbd> <kbd>U</kbd> <kbd>J</kbd></dt><dd>The twelve grooves</dd>
+        <dt><kbd>1</kbd> to <kbd>=</kbd></dt><dd>Rhythm on the knob</dd>
+        <dt><kbd>←</kbd> <kbd>→</kbd></dt><dd>Less or more tension</dd>
+        <dt><kbd>↑</kbd> <kbd>↓</kbd></dt><dd>Tempo</dd>
+        <dt><kbd>Z</kbd> to <kbd>,</kbd></dt><dd>Pads 1 to 8; hold Shift for 9 to 16</dd>
+        <dt><kbd>I</kbd> <kbd>O</kbd> <kbd>P</kbd> <kbd>[</kbd> <kbd>]</kbd></dt><dd>Fills: one beat, half bar, whole bar, snare build, crash</dd>
+        <dt><kbd>Space</kbd></dt><dd>Play or stop</dd>
+        <dt><kbd>Q</kbd> <kbd>R</kbd></dt><dd>Tap tempo, record loop 1</dd>
+        <dt><kbd>Esc</kbd></dt><dd>Stop everything</dd>
+      </dl>
+      <div>
+        <p>Teal grooves settle on the beat. Yellow ones push into the next bar. Red ones pull against the beat. Blue ones break it open. The <b>next</b> mark shows where the rhythm usually wants to go from here.</p>
+        <p>On the circle, the shape with dots at its corners is the rhythm on the knob and the plain outline is the beat. Dashed arrows run from a hit to the stronger beat it skipped, which is where it wants to land.</p>
+        <p>The clave, bell and cross-rhythm patterns come from Cuba, West, Central and Southern Africa, Brazil, Bulgaria and the Arab world. The README lists the sources for each one.</p>
+      </div>
+    </div>
+  </details>
+</main>
+
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

@@ -1,8 +1,9 @@
-// Web MIDI: controller in, General MIDI drum notes out on channel 10, and a
-// mapping that can be taught.
+// Web MIDI: keyboard and drum kit in, told apart by device, General MIDI
+// drum notes out on channel 10, and a mapping that can be taught.
 
 import { PARAMS } from './engine.js';
 import { VOICES } from './drums.js';
+import { Kit } from './kit.js';
 import { FILLS, GROOVES } from './rhythm.js';
 
 export const PADS = ['kick', 'snare', 'hatC', 'hatO', 'rim', 'clap', 'tomL', 'crash', 'tomH', 'ride', 'cowbell', 'tamb'];
@@ -34,11 +35,11 @@ export const PROFILES = {
     }),
   },
   generic: { label: 'Generic keyboard with pads', map: () => ({ ...strips, ...padMap() }) },
-  gmkit: { // an electronic drum kit, or anything else that sends GM drum notes
-    label: 'Electronic drum kit (General MIDI)',
-    map: () => ({ ...strips, ...Object.fromEntries(Object.entries(VOICES).map(([v, [, n]]) => [`note:10:${n}`, `act:hit:${v}`])), 'note:10:40': 'act:hit:snare', 'note:10:35': 'act:hit:kick', 'note:10:44': 'act:hit:hatC', 'note:10:43': 'act:hit:tomL', 'note:10:41': 'act:hit:tomL', 'note:10:48': 'act:hit:tomH', 'note:10:57': 'act:hit:crash' }),
-  },
 };
+
+// Which kind of thing an input is, going by its name.
+const KEYBOARD = /minilab|arturia|keylab|keystep|launchkey|launchpad|keystation|oxygen|mpk|mpd|keyboard|piano/i;
+const DRUM_KIT = /drum|\bkit\b|\btd-?\d|v-?drums|dtx|nitro|alesis|strike|surge|simmons|millenium|\befnote|\bhxd/i;
 
 const STORE = 'cross-purposes.midi.v1';
 const DRUMS = 9; // channel 10
@@ -54,21 +55,28 @@ export class Midi {
     this.base = 36; // lowest key on a MiniLab 37 (C2)
     this.learning = null;
     this.down = new Map();
+    this.kit = new Kit();
+    this.roles = {}; // chosen by hand or in setup: port id, or "name:…", -> keys | kit | off
     this.onChange = () => {};
     this.onActivity = () => {};
     try {
       const saved = JSON.parse(localStorage.getItem(STORE) || 'null');
-      if (saved?.map && typeof saved.map === 'object') this.map = saved.map;
-      if (saved?.profile in PROFILES) this.profile = saved.profile;
+      if (saved?.profile in PROFILES) {
+        this.profile = saved.profile;
+        if (saved.map && typeof saved.map === 'object') this.map = saved.map;
+      }
+      if (saved?.roles && typeof saved.roles === 'object') this.roles = saved.roles;
+      if (saved?.kit) this.kit = new Kit(saved.kit);
       if (Number.isInteger(saved?.base)) this.base = saved.base;
       if (typeof saved?.outputId === 'string') this.outputId = saved.outputId;
     } catch { /* no storage: start from the defaults */ }
+    this.kit.onChange = () => this.changed();
   }
 
   get supported() { return typeof navigator !== 'undefined' && 'requestMIDIAccess' in navigator; }
 
   save() {
-    try { localStorage.setItem(STORE, JSON.stringify({ map: this.map, profile: this.profile, base: this.base, outputId: this.outputId })); } catch { /* fine without it */ }
+    try { localStorage.setItem(STORE, JSON.stringify({ map: this.map, profile: this.profile, base: this.base, outputId: this.outputId, roles: this.roles, kit: this.kit })); } catch { /* fine without it */ }
   }
 
   changed() { this.save(); this.onChange(); }
@@ -89,7 +97,7 @@ export class Midi {
   }
 
   bindPorts() {
-    for (const input of this.access.inputs.values()) input.onmidimessage = (e) => this.receive(e.data);
+    for (const input of this.access.inputs.values()) input.onmidimessage = (e) => this.receive(e.data, input, e.timeStamp);
     this.output = this.access.outputs.get(this.outputId) ?? null;
     this.onChange();
   }
@@ -122,14 +130,56 @@ export class Midi {
 
   // ---- in ----------------------------------------------------------------------
 
-  receive([status, d1, d2 = 0]) {
+  // What an input is for. Your own choice wins, then its name. A device with a
+  // name that says nothing is a kit if there is a known keyboard beside it.
+  roleOf(port) {
+    if (!port) return 'keys';
+    const chosen = this.roles[port.id] ?? this.roles[`name:${port.name}`];
+    if (chosen) return chosen;
+    if (KEYBOARD.test(port.name)) return 'keys';
+    if (DRUM_KIT.test(port.name)) return 'kit';
+    return this.ports('inputs').some((p) => p.id !== port.id && KEYBOARD.test(p.name)) ? 'kit' : 'keys';
+  }
+
+  setRole(port, role) {
+    this.roles[port.id] = role;
+    this.roles[`name:${port.name}`] = role; // in case the browser gives it a new id
+    this.changed();
+  }
+
+  // In setup, the first drum hit tells us which device the kit is.
+  claimsKit(port) {
+    if (!this.kit.setup || !port || KEYBOARD.test(port.name)) return false;
+    if (this.ports('inputs').some((p) => this.roleOf(p) === 'kit')) return false;
+    return this.roles[port.id] !== 'off';
+  }
+
+  receive([status, d1, d2 = 0], port, stamp) {
     const kind = status & 0xf0;
+    if (kind === 0x90 && d2 > 0 && this.claimsKit(port)) this.setRole(port, 'kit');
+    const role = this.roleOf(port);
+    if (role === 'off') return;
+    if (role === 'kit') return this.kitIn(kind, d1, d2, stamp);
     const ch = (status & 0x0f) + 1;
     if (kind === 0x90 && d2 > 0) this.noteOn(ch, d1, d2 / 127);
     else if (kind === 0x80 || kind === 0x90) this.noteOff(ch, d1);
     else if (kind === 0xb0) this.cc(d1, d2 / 127);
     else if (kind === 0xe0) for (const s of this.inst.sinks) s.bend?.(((((d2 << 7) | d1) - 8192) / 8192) * 7);
     else return;
+    this.onActivity();
+  }
+
+  // Everything from the kit goes through here, whatever its channel, and
+  // nothing from here can reach the pads, the keys, Learn or MIDI out.
+  kitIn(kind, d1, d2, stamp) {
+    const now = performance.now();
+    const ms = stamp > 0 && stamp <= now ? stamp : now;
+    if (kind === 0xb0 && d1 === 4) {
+      if (this.kit.movePedal(d2 / 127)) for (const s of this.inst.sinks) s.choke?.();
+    } else if (kind === 0x90 && d2 > 0) {
+      const drum = this.kit.hit(d1, d2 / 127, ms);
+      if (drum) this.inst.kitHit(drum, d2 / 127, Math.min(0.2, (now - ms) / 1000));
+    } else return;
     this.onActivity();
   }
 
@@ -173,7 +223,7 @@ export class Midi {
   // ---- out (this object is a sink) ----------------------------------------------------
 
   hit(layer, voice, vel, time) {
-    if (!this.output) return;
+    if (!this.output || layer === 'live') return; // never send the kit back to itself
     const level = ['hits', 'fill'].includes(layer) ? 1 : this.inst.get(`${layer}.vol`);
     const v = Math.max(1, Math.min(127, Math.round(vel * (0.4 + 0.6 * level) * 127)));
     const at = performance.now() + Math.max(0, time - this.inst.clock.now()) * 1000;

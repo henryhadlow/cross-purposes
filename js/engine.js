@@ -6,6 +6,7 @@ import {
   METRES, LADDERS, GROOVES, FILLS, buildGroove, rungIndex, jobOf, nextJobs, carry, pullAt,
   fillStart, fillHits, swung, nearestStep, clamp, mod,
 } from './rhythm.js';
+import { fitHit } from './kit.js';
 
 export const LAYERS = ['low', 'back', 'hats', 'bell', 'shaker'];
 export const KITS = { studio: 'Studio', machine: 'Machine', street: 'Street', dust: 'Dust' };
@@ -35,6 +36,7 @@ export const PARAMS = {
   swingGrid: pick(['8', '16'], 'Swing on'),
   snap: float(0, 1, 'Snap hits'),
   crash: bool('Crash on landing'),
+  kitSound: bool('Drum kit sounds here'),
   'fx.tune': float(-12, 12, 'Tune'),
   'fx.filter': float(0, 1, 'Filter'),
   'fx.drive': float(0, 1, 'Drive'),
@@ -52,7 +54,7 @@ for (const l of LAYERS) {
 export function defaultState() {
   return {
     tension: 4 / 11, tempo: 104, metre: '4/4', kit: 'studio', landing: 'bar', latch: true,
-    busy: 0.5, swing: 0.12, swingGrid: '16', snap: 0.5, crash: true,
+    busy: 0.5, swing: 0.12, swingGrid: '16', snap: 0.5, crash: true, kitSound: false,
     low: { on: true, vol: 0.85, swing: 1, sound: 'kick' },
     back: { on: true, vol: 0.75, swing: 1, sound: 'snare' },
     hats: { on: true, vol: 0.55, swing: 1, sound: 'hat' },
@@ -84,6 +86,7 @@ export const DEMO = [
 
 export class Instrument {
   // clock: { now() } in seconds, on the same timeline the sinks understand.
+  // An optional latency() says how long a sound takes to reach the ear.
   constructor(clock) {
     this.clock = clock;
     this.state = defaultState();
@@ -107,7 +110,7 @@ export class Instrument {
     this.held = [];
     this.taps = [];
     this.demo = null;
-    this.recent = []; // recent sounds, for the display
+    this.live = []; // recent live hits, for the display
 
     this.loop = {
       slots: [0, 1, 2].map(() => ({ events: [], bars: 0, metre: '4/4' })),
@@ -358,11 +361,10 @@ export class Instrument {
     const now = this.clock.now();
     if (!this.playing) {
       if (this.loop.mode === 'armed') this.start(now);
-      else { this.sound('hits', voice, vel, now); return { off: 0, ms: 0 }; }
+      else { this.sound('hits', voice, vel, now); this.showLive(voice, now); return; }
     }
     const step = this.stepAt(now);
-    const { target, off } = nearestStep(step);
-    const ms = off * this.stepDur() * 1000;
+    const { off } = nearestStep(step);
     const strength = this.state.snap;
     // Early hits are held back towards the step. Late ones sound at once, and
     // are only tidied up on the loop.
@@ -370,16 +372,34 @@ export class Instrument {
     this.sound('hits', voice, vel, now + wait * this.stepDur());
     const taped = step - off * strength;
     this.record({ kind: 'hit', voice, vel }, { bar: this.bar + Math.floor(taped / this.steps), step: mod(taped, this.steps) }, true);
-    const judged = { voice, step: mod(target, this.steps), off, ms };
-    this.emit('hit', judged);
-    return judged;
+    this.showLive(voice, now);
+  }
+
+  // A hit on an electronic drum kit, `ago` seconds back. The kit makes its own
+  // sound, so this only shows it unless Kit sounds is on. It is kept out of
+  // the looper and MIDI out, and never starts or stops anything.
+  kitHit(drum, vel = 0.85, ago = 0) {
+    const now = this.clock.now();
+    const voice = drum === 'hatP' ? 'hatC' : drum;
+    if (this.state.kitSound) this.sound('live', voice, vel, now);
+    this.showLive(drum, now - ago, true);
+  }
+
+  // Work out how a live hit sits against the groove as it is being heard.
+  showLive(voice, time, kit = false) {
+    let fit = { voice, lane: null, kind: null, say: '', step: null };
+    if (this.playing) {
+      const step = mod(this.stepAt(time - (this.clock.latency?.() ?? 0)), this.steps);
+      fit = fitHit(this.groove, voice, step, this.stepDur() * 1000, (layer, h) => this.soundedAt(layer, h));
+      this.live.push({ ...fit, time });
+      if (this.live.length > 60) this.live.splice(0, 30);
+    }
+    this.emit('live', { ...fit, kit });
   }
 
   sound(layer, voice, vel, time) {
     vel = clamp(vel, 0.02, 1);
     for (const s of this.sinks) s.hit(layer, voice, vel, time);
-    this.recent.push({ layer, voice, vel, time });
-    if (this.recent.length > 80) this.recent.splice(0, 40);
   }
 
   action(name, on, vel = 0.85) {
@@ -458,7 +478,7 @@ export class Instrument {
     const inSpan = (at) => at >= a - 1e-9 && at < b - 1e-9;
     const stale = now - 0.05; // woke from sleep: catch up in silence
     const filling = this.fill && this.fill.bar === this.bar ? this.fill : null;
-    const grid = s.swingGrid === '8' ? METRES[this.metre].beatSteps / 2 : METRES[this.metre].beatSteps / 4;
+    const grid = METRES[this.metre].beatSteps / (s.swingGrid === '8' ? 2 : 4);
 
     if (a === 0 && this.downbeat) {
       const t = this.timeAt(0);
@@ -467,12 +487,11 @@ export class Instrument {
       this.downbeat = 0;
     }
     for (const layer of LAYERS) {
-      const L = s[layer];
-      if (!L.on) continue;
+      if (!s[layer].on) continue;
       for (const h of this.groove.layers[layer]) {
         if (!inSpan(h.at)) continue;
         if (filling && h.at >= filling.start && layer !== 'bell' && layer !== 'shaker') continue;
-        const t = this.timeAt(h.even ? h.at : swung(this.metre, h.at, s.swing * L.swing, grid));
+        const t = this.timeAt(this.soundedAt(layer, h));
         if (t < stale) continue;
         this.sound(layer, this.voiceFor(layer, h), h.vel * (0.55 + 0.45 * this.vel), t);
       }
@@ -485,6 +504,13 @@ export class Instrument {
       }
     }
     this.playLoop(a, b, stale);
+  }
+
+  // The step a written hit is heard on, once swing has moved it.
+  soundedAt(layer, h) {
+    const s = this.state;
+    const grid = METRES[this.metre].beatSteps / (s.swingGrid === '8' ? 2 : 4);
+    return h.even ? h.at : swung(this.metre, h.at, s.swing * s[layer].swing, grid);
   }
 
   voiceFor(layer, h) {

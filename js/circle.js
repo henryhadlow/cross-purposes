@@ -21,6 +21,12 @@ export function fit(canvas) {
   return { g, width, height };
 }
 
+// Live hits stay for about a bar, so you can see your beat take shape.
+export function freshness(inst, hit) {
+  const life = Math.max(2, inst.steps * inst.stepDur() * 0.9);
+  return Math.max(0, 1 - ((inst.clock.now() - hit.time) / life) ** 2);
+}
+
 export function drawCircle(canvas, inst) {
   const { g, width } = fit(canvas);
   if (!width) return;
@@ -73,6 +79,17 @@ export function drawCircle(canvas, inst) {
       if (on && !h.open) { g.fillStyle = fill; g.fill(); } else { g.lineWidth = 2; g.strokeStyle = fill; g.stroke(); }
       g.globalAlpha = 1;
     }
+  }
+
+  // what you are playing: a ring round the hit it goes with
+  for (const m of playing ? inst.live : []) {
+    const [x, y] = at(m.step, RINGS[m.lane] ?? 0.86);
+    const size = (width / 430) * 13;
+    g.globalAlpha = freshness(inst, m);
+    g.beginPath(); g.arc(x, y, size, 0, 7);
+    g.lineWidth = 7; g.strokeStyle = '#fbf6ea'; g.stroke();
+    g.lineWidth = 4; g.strokeStyle = m.kind === 'with' ? JOB_COLOURS.settle : JOB_COLOURS.break; g.stroke();
+    g.globalAlpha = 1;
   }
 
   // where the rhythm wants to land

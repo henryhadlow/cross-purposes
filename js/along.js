@@ -1,36 +1,17 @@
-// Play along: the groove as three plain lanes with the count underneath, and a
-// verdict on how close each live hit was.
+// Play along: the groove as three plain lanes with the count underneath, and
+// live hits marked where they fell.
 
 import { METRES } from './rhythm.js';
-import { fit, INK, JOB_COLOURS } from './circle.js';
+import { fit, freshness, INK, JOB_COLOURS } from './circle.js';
 
 const LANES = [
-  { layer: 'hats', name: 'Hat', voices: ['hatC', 'hatO', 'ride', 'tamb'] },
-  { layer: 'back', name: 'Snare', voices: ['snare', 'rim', 'clap'] },
-  { layer: 'low', name: 'Kick', voices: ['kick', 'tomL', 'congaL'] },
+  { layer: 'hats', name: 'Hat' },
+  { layer: 'back', name: 'Snare' },
+  { layer: 'low', name: 'Kick' },
 ];
 export const ALONG_LAYERS = LANES.map(({ layer, name }) => ({ layer, name }));
 
-// How a hit compares with the nearest one written in its lane. ms < 0 is early.
-export function judge(groove, voice, step, stepMs) {
-  const lane = LANES.find((l) => l.voices.includes(voice));
-  if (!lane) return null;
-  const { steps } = METRES[groove.metre];
-  let best = null;
-  for (const h of groove.layers[lane.layer]) {
-    let d = step - h.at;
-    if (d > steps / 2) d -= steps;
-    if (d < -steps / 2) d += steps;
-    if (best === null || Math.abs(d) < Math.abs(best)) best = d;
-  }
-  if (best === null) return { lane: lane.layer, ms: null, say: 'Extra' };
-  const ms = Math.round(best * stepMs);
-  if (Math.abs(ms) > 120) return { lane: lane.layer, ms, say: 'Extra' };
-  if (Math.abs(ms) <= 35) return { lane: lane.layer, ms, say: 'On it' };
-  return { lane: lane.layer, ms, say: ms < 0 ? 'A bit early' : 'A bit late' };
-}
-
-export function drawLanes(canvas, inst, marks) {
+export function drawLanes(canvas, inst) {
   const { g, width, height } = fit(canvas);
   if (!width) return;
   const { groove, state, playing } = inst;
@@ -66,10 +47,10 @@ export function drawLanes(canvas, inst, marks) {
       g.fillStyle = lit ? colour : state[layer].on ? INK : '#fbf6ea';
       g.fill(); g.lineWidth = 3; g.strokeStyle = lit ? colour : INK; g.stroke(); // hollow means yours to play
     }
-    for (const m of marks) {
+    for (const m of inst.live) {
       if (m.lane !== layer) continue;
-      g.globalAlpha = Math.max(0, 1 - m.age / 2.2);
-      g.fillStyle = m.say === 'On it' ? JOB_COLOURS.settle : JOB_COLOURS.pull;
+      g.globalAlpha = freshness(inst, m);
+      g.fillStyle = m.kind === 'with' ? JOB_COLOURS.settle : JOB_COLOURS.break;
       g.fillRect(x(m.step) - 2, y - laneH * 0.42, 4, laneH * 0.84);
       g.globalAlpha = 1;
     }

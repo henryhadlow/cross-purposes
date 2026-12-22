@@ -8,7 +8,10 @@ import { buildUI, PAD_ACTIONS } from './ui.js';
 const STORE = 'cross-purposes.state.v1';
 const audio = new AudioEngine();
 // One timeline for everything: the audio clock once there is one.
-const clock = { now: () => (audio.ctx ? audio.ctx.currentTime : performance.now() / 1000) };
+const clock = {
+  now: () => (audio.ctx ? audio.ctx.currentTime : performance.now() / 1000),
+  latency: () => audio.ctx?.outputLatency || 0,
+};
 const inst = new Instrument(clock);
 const midi = new Midi(inst);
 inst.addSink(audio);
@@ -32,13 +35,14 @@ window.addEventListener('keydown', wake, true);
 
 buildUI(inst, midi);
 
+const beat = () => { inst.tick(); midi.kit.poll(performance.now()); };
 // A worker keeps time when the tab is in the background, where ordinary
 // timers slow to once a second.
 try {
   const src = 'setInterval(() => postMessage(0), 25);';
-  new Worker(URL.createObjectURL(new Blob([src], { type: 'text/javascript' }))).onmessage = () => inst.tick();
+  new Worker(URL.createObjectURL(new Blob([src], { type: 'text/javascript' }))).onmessage = beat;
 } catch {
-  setInterval(() => inst.tick(), 25);
+  setInterval(beat, 25);
 }
 
 // ---- computer keyboard ------------------------------------------------------------

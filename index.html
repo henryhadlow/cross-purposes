@@ -32,9 +32,9 @@
       <canvas id="circle" role="img" aria-label="The bar as a circle, with a ring for each layer"></canvas>
       <div class="along" id="along" hidden>
         <canvas id="lanes" role="img" aria-label="Drum lanes for playing along"></canvas>
-        <p class="verdict" id="verdict" aria-live="off">Hit a pad in time with the marks.</p>
         <div class="along-tools" id="leaveOut"><span>You play:</span></div>
       </div>
+      <p class="fit" id="fit"></p>
     </div>
 
     <div class="now">
@@ -112,6 +112,23 @@
       </div>
       <p class="hint" id="learnHint">Turn on Learn, click a control on this page, then move a knob or hit a pad.</p>
       <details><summary>Current assignments (<span id="bindCount">0</span>)</summary><ul id="bindings"></ul></details>
+    </div>
+  </details>
+
+  <details class="setup" id="kitPanel">
+    <summary>Electronic drum kit</summary>
+    <div class="setup-body">
+      <p id="kitStatus"></p>
+      <p class="prompt" id="kitPrompt" aria-live="polite" hidden></p>
+      <div class="row">
+        <button type="button" class="btn" id="kitSetup">Set up the kit</button>
+        <button type="button" class="btn" id="kitSkip" hidden>Skip this one</button>
+        <button type="button" class="btn" id="kitReset" hidden>Back to General MIDI</button>
+        <button type="button" class="btn toggle" id="kitSound">Play kit sounds here too</button>
+      </div>
+      <p id="kitUnknown" hidden>That drum is new (note <span id="kitNote"></span>). It is the <select id="kitNew" aria-label="Which drum it is"></select></p>
+      <ul class="devices" id="devices"></ul>
+      <p class="hint">What you play on the kit shows as rings on the circle. Green means it is with the groove, blue means it is your own.</p>
     </div>
   </details>
 

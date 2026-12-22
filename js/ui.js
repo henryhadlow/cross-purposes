@@ -6,7 +6,8 @@ import { JOBS, JOB_ORDER, GROOVES, LADDERS, rungIndex } from './rhythm.js';
 import { VOICES } from './drums.js';
 import { PADS, TOP, PROFILES, targetLabel } from './midi.js';
 import { drawCircle } from './circle.js';
-import { drawLanes, judge, ALONG_LAYERS } from './along.js';
+import { drawLanes, ALONG_LAYERS } from './along.js';
+import { DRUMS, SETUP } from './kit.js';
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, props = {}, ...kids) => {
@@ -238,7 +239,6 @@ export function buildUI(inst, midi) {
   // ---- play along --------------------------------------------------------------------------
 
   let view = 'circle';
-  let marks = [];
   for (const b of $('views').children) b.addEventListener('click', () => {
     view = b.dataset.view;
     for (const o of $('views').children) o.setAttribute('aria-pressed', o === b);
@@ -253,12 +253,9 @@ export function buildUI(inst, midi) {
   });
   const paintMine = () => mine.forEach(([layer, b]) => b.setAttribute('aria-pressed', !inst.get(`${layer}.on`)));
 
-  inst.on('hit', ({ voice, step, off }) => {
-    const played = step + off;
-    const v = judge(inst.groove, voice, played, inst.stepDur() * 1000);
-    if (!v) return;
-    marks.push({ ...v, step: played, at: performance.now() });
-    $('verdict').textContent = v.say === 'Extra' || v.ms === null ? 'Not on a mark' : v.say === 'On it' ? 'On it' : `${v.say}, by ${Math.abs(v.ms)} ms`;
+  inst.on('live', ({ voice, say, kit }) => {
+    if (!kit) flash(`hit:${voice}`);
+    $('fit').textContent = say || (kit ? DRUMS[voice] : '');
   });
 
   // ---- MIDI and learn --------------------------------------------------------------------------
@@ -287,7 +284,48 @@ export function buildUI(inst, midi) {
     midi.startLearn(node.dataset.learn);
   }, true);
 
+  // ---- drum kit ----------------------------------------------------------------------------------
+
+  toggle($('kitSound'), 'kitSound');
+  $('kitSetup').addEventListener('click', async () => {
+    if (midi.kit.setup) return midi.kit.stopSetup();
+    if (!midi.access) {
+      const problem = await midi.connect();
+      if (problem) { $('kitStatus').textContent = problem; return; }
+    }
+    midi.kit.startSetup();
+  });
+  $('kitSkip').addEventListener('click', () => midi.kit.nextDrum());
+  $('kitReset').addEventListener('click', () => midi.kit.reset());
+  $('kitNew').append(el('option', { value: '', textContent: 'choose a drum' }), ...Object.entries(DRUMS).map(([k, v]) => el('option', { value: k, textContent: v })));
+  $('kitNew').addEventListener('change', (e) => { if (e.target.value) midi.kit.assign(midi.kit.unknown, e.target.value); e.target.value = ''; e.target.blur(); });
+
+  function paintKit() {
+    const { kit } = midi;
+    const ports = midi.ports('inputs');
+    const kits = ports.filter((p) => midi.roleOf(p) === 'kit').map((p) => p.name);
+    const step = kit.setup && SETUP[kit.setup.i];
+    const learned = Object.keys(kit.notes).length;
+    $('kitStatus').textContent = step ? 'Hit each drum once. The order is below.'
+      : kits.length ? `Listening to ${kits.join(', ')}, with ${learned ? 'the drums you set up' : 'General MIDI drum notes'}.`
+        : 'No drum kit found yet. Plug it in by USB, press Connect MIDI, then Set up the kit.';
+    $('kitSetup').textContent = kit.setup ? 'Stop' : 'Set up the kit';
+    $('kitSkip').hidden = !kit.setup;
+    $('kitReset').hidden = !!kit.setup || !learned;
+    $('kitPrompt').hidden = !step;
+    $('kitPrompt').textContent = step ? `${kit.setup.i + 1} of ${SETUP.length}: ${step[1]}. ${kit.setup.note}` : '';
+    $('kitUnknown').hidden = kit.unknown === null || !!kit.setup;
+    $('kitNote').textContent = kit.unknown;
+    $('devices').replaceChildren(...ports.map((p) => {
+      const choose = el('select', { 'aria-label': `What ${p.name} is` }, ...Object.entries({ keys: 'Keyboard and pads', kit: 'Drum kit', off: 'Not used' }).map(([value, textContent]) => el('option', { value, textContent })));
+      choose.value = midi.roleOf(p);
+      choose.addEventListener('change', () => midi.setRole(p, choose.value));
+      return el('li', {}, p.name, choose);
+    }));
+  }
+
   function paintMidi() {
+    paintKit();
     const inputs = midi.ports('inputs').map((p) => p.name);
     $('midiPill').textContent = inputs.length ? inputs.join(', ') : midi.access ? 'No keyboard found' : 'Connect MIDI';
     $('midiPill').dataset.state = inputs.length ? 'on' : 'off';
@@ -323,21 +361,17 @@ export function buildUI(inst, midi) {
     $('play').textContent = on ? 'Stop' : 'Play';
     $('play').setAttribute('aria-pressed', on);
     paintGroove(); paintLoops();
+    $('fit').textContent = '';
     if (!on) $('caption').textContent = 'Press Play, or any coloured key.';
     else if (!inst.demo) $('caption').textContent = 'Try the key marked next, or slide the tension up.';
   });
   inst.on('demo', (say) => { $('demo').textContent = inst.demo ? 'Stop demo' : 'Demo'; $('demo').setAttribute('aria-pressed', !!inst.demo); if (say) $('caption').textContent = say; });
   inst.on('land', (slot, home) => { if (home && !inst.demo) $('caption').textContent = 'Landed.'; });
-  inst.on('hit', ({ voice }) => flash(`hit:${voice}`));
   inst.on('fill', (f) => { if (f) flash(`fill:${f.kind}`); });
 
   function frame() {
     if (view === 'circle') drawCircle($('circle'), inst);
-    else {
-      const now = performance.now();
-      marks = marks.filter((m) => now - m.at < 2200);
-      drawLanes($('lanes'), inst, marks.map((m) => ({ ...m, age: (now - m.at) / 1000 })));
-    }
+    else drawLanes($('lanes'), inst);
     $('pullBar').style.transform = `scaleX(${inst.pull()})`;
     const pos = inst.loopPosition();
     loops.forEach(({ bar }, i) => { bar.style.transform = `scaleX(${pos !== null && inst.loop.slot === i ? pos : 0})`; });

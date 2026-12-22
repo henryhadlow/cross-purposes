@@ -83,8 +83,7 @@ everyone plays it together. Cross-rhythms are never swung, so they stay even.
 
 The other view shows hats, snare and kick as three lanes with the count
 underneath. Choose which part **you play** and its marks go hollow and silent.
-Hit the pads, or an electronic drum kit, and it says whether you were early,
-late or on it.
+Play the pads or an electronic drum kit, and your hits are marked on the lanes.
 
 ### Kits
 
@@ -130,11 +129,35 @@ reported to share. If something is off, open *Controller and MIDI*, turn on
 it. *Lowest key* fixes a keyboard that starts on another octave. Assignments
 are remembered in the browser.
 
-Choose *Electronic drum kit* as the controller to play the pads from anything
-that sends General MIDI drum notes.
-
 **MIDI out.** *Send drums to* plays another drum machine: General MIDI drum
 notes on channel 10. Not yet tried with real hardware.
+
+## Electronic drum kit
+
+Someone can play a MIDI drum kit over the grooves while the MiniLab is plugged
+in too. Connect the kit by USB, press **Connect MIDI**, open *Electronic drum
+kit* and press **Set up the kit**. It asks you to hit each drum once, and
+remembers the answers in the browser. Skip any drum you do not have. Without
+the setup it expects General MIDI drum notes, on any channel.
+
+- **On the circle**, each hit is a ring that stays for about a bar. Green is
+  with the groove; blue is ahead of it, behind it or a beat of your own. A line
+  underneath says which. There is no score. The play-along view marks the same
+  hits on its lanes.
+- **Sound**: the kit makes its own, so the page stays silent for kit hits. *Play
+  kit sounds here too* turns them on.
+- **Two devices**: the page goes by which device a message came from, not its
+  notes, so kit hits never reach the pads, the keys, Learn, the looper or MIDI
+  out. It works out which is which from their names. If it guesses wrong, change
+  it in the list under the setup button.
+- **Drums that send several notes** (a rim, a cymbal edge) count once. A note it
+  does not know asks you which drum it is.
+- **Hi-hat pedal**: read from CC 4. If open and closed hats send the same note,
+  the setup learns which way round the pedal works.
+
+**This has not been tried with a real kit.** It is tested with simulated
+devices sending MIDI messages through the same code. Over Bluetooth, or with a
+slow audio output, hits may show later than you played them.
 
 ## How it works
 
@@ -207,6 +230,7 @@ over, so no hit is doubled, dropped or squeezed.
 | `js/drums.js` | The drum sounds, sample by sample. Pure functions. |
 | `js/audio.js` | Web Audio playback and effects. |
 | `js/midi.js` | MIDI in and out, mappings, Learn. |
+| `js/kit.js` | The electronic drum kit: notes, pedal, setup, and how a live hit fits the groove. |
 | `js/circle.js`, `js/along.js` | The two displays. |
 | `js/ui.js`, `js/main.js` | The page and its wiring. |
 

@@ -2,7 +2,7 @@
 
 import { render, VOICES } from './drums.js';
 
-const BUSES = ['low', 'back', 'hats', 'bell', 'shaker', 'hits', 'fill'];
+const BUSES = ['low', 'back', 'hats', 'bell', 'shaker', 'hits', 'fill', 'live'];
 const PAN = { hatC: 0.18, hatO: 0.18, ride: 0.3, crash: -0.25, tomH: -0.2, tomL: 0.25, clave: -0.28, cowbell: -0.28, block: -0.28, shaker: 0.35, tamb: 0.3, congaL: 0.22, congaH: 0.12, slap: 0.12, bongoL: -0.15, bongoH: -0.22, timbL: 0.12, timbH: -0.12 };
 const CHOKES = { hatC: true, hatO: true };
 
@@ -132,11 +132,18 @@ export class AudioEngine {
     src.connect(tone).connect(amp).connect(pan).connect(this.buses[layer]);
     if (CHOKES[voice]) { // a closed hat shuts an open one
       if (this.openHat && this.openHat.t <= t) this.openHat.amp.gain.setTargetAtTime(0, t, 0.008);
-      this.openHat = voice === 'hatO' ? { amp, t } : null;
+      this.openHat = voice === 'hatO' ? { amp, t, live: layer === 'live' } : null;
     }
     src.start(t);
     this.live.add(src);
     src.onended = () => { this.live.delete(src); pan.disconnect(); };
+  }
+
+  // The hat pedal came down on an open hat.
+  choke() {
+    if (!this.openHat?.live) return; // leave the groove's own hats alone
+    this.openHat.amp.gain.setTargetAtTime(0, this.ctx.currentTime, 0.01);
+    this.openHat = null;
   }
 
   allOff() {

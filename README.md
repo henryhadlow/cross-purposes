@@ -87,9 +87,17 @@ Play the pads or an electronic drum kit, and your hits are marked on the lanes.
 
 ### Kits
 
-*Studio* is a drum kit, *Machine* is an electronic one, *Street* is higher and
-woodier, and *Dust* is short and worn. Every sound is worked out in code; there
-are no samples.
+*Studio* is a drum kit, *Machine* leans towards a Roland TR-808, *Street* is
+higher and woodier, and *Dust* is short and worn. Every sound is worked out in
+code; there are no samples.
+
+*Machine* is an approximation, not a model of the circuit, and it has not been
+compared with a real one. The kick follows a published analysis [7]: about 6 ms
+at more than an octave up, then a long tone that sinks to 49.5 Hz. The pitches
+of the snare [8], toms, congas, rim, clave and cowbell [9] are published too.
+How long each sound lasts, the clap, the filtering of the hats and cymbal, and
+the balance between them are judgement. The 808 has no ride, block, tambourine,
+bongos, timbales or slap, so those are the same as in *Studio*.
 
 ## Computer keyboard
 
@@ -213,6 +221,9 @@ treat the pattern as a clave. Names and spellings vary from source to source.
 4. Wikipedia, [Tresillo (rhythm)](https://en.wikipedia.org/wiki/Tresillo_(rhythm)).
 5. Wikipedia, [Bell pattern](https://en.wikipedia.org/wiki/Bell_pattern).
 6. Smithsonian Folkways, [Braiding Rhythms](https://folkways-media.si.edu/docs/lesson_plans/FLP10117_braiding_rhythms.pdf), lesson plan.
+7. Kurt James Werner, Jonathan Abel and Julius Smith, [A Physically-Informed, Circuit-Bendable, Digital Model of the Roland TR-808 Bass Drum Circuit](https://dafx14.fau.de/papers/dafx14_kurt_james_werner_a_physically_informed,_ci.pdf), DAFx, 2014.
+8. Norgatronics, [808 Snare: Mutations](https://norgatronics.blogspot.com/2021/11/808-snare-mutations.html). The later version of the circuit, 173 and 336 Hz.
+9. 0b5vr, [TR-808](https://scrapbox.io/0b5vr/TR-808), notes in Japanese.
 
 ### Timing
 

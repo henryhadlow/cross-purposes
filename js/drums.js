@@ -73,7 +73,7 @@ const CYM = [263, 400, 421, 474, 587, 845, 1130, 1440];
 // What makes each kit itself.
 const KIT = {
   studio: { kick: { hz: 52, top: 210, fall: 0.022, d: 0.34, drive: 1.8 }, click: 0.35, snare: [188, 331], wires: 0.19, wireHz: 3200, tom: 1, hat: 0.055, open: 0.42, hatHz: 7600, hatNoise: 0.7, low: 0 },
-  machine: { kick: { hz: 46, top: 165, fall: 0.03, d: 0.58, drive: 2 }, click: 0.12, snare: [180, 330], wires: 0.15, wireHz: 4200, tom: 0.85, hat: 0.05, open: 0.5, hatHz: 8200, hatNoise: 0.1, low: 0 },
+  machine: { tom: 1, low: 0 }, // its main drums are in MACHINE
   street: { kick: { hz: 66, top: 150, fall: 0.035, d: 0.42, drive: 1.3 }, click: 0.18, snare: [246, 418], wires: 0.09, wireHz: 2600, tom: 1.3, hat: 0.06, open: 0.3, hatHz: 6400, hatNoise: 0.85, low: 0 },
   dust: { kick: { hz: 58, top: 140, fall: 0.028, d: 0.24, drive: 2.8 }, click: 0.08, snare: [172, 290], wires: 0.24, wireHz: 1900, tom: 0.92, hat: 0.045, open: 0.28, hatHz: 5200, hatNoise: 0.8, low: 5200 },
 };
@@ -115,6 +115,59 @@ const VOICE = {
   timbH: (k, sr) => mix([modes(sr, [[372, 1, 1], [592, 0.5, 0.8], [850, 0.4, 0.6], [1610, 0.2, 0.4]], 0.3), 1], [hiss(sr, 113, 0.03, 'high', 3000, 0.7), 0.3]),
 };
 
+// A plain decaying tone with a touch of bend at the front.
+const ring = (sr, hz, d, bend = 1) => skin(sr, { hz, top: hz * bend, fall: 0.012, d, drive: 0.3 });
+
+// The six clashing oscillators run all the time, so a hit catches each of them
+// part way through a cycle. Starting them together would make a click instead.
+function clash(sr, d, band, hp) {
+  const b = make(sr, d * 1.3, (t) => HAT.reduce((s, f, i) => s + ((t * f + i * 0.381) % 1 < 0.5 ? 1 : -1), 0) / HAT.length);
+  filter(filter(b, sr, 'band', band, 0.8), sr, 'high', hp);
+  return b.map((x, i) => x * Math.min(1, i / sr / 0.001) * decay(i / sr, d));
+}
+
+// The Machine kit leans towards a Roland TR-808. The README says which numbers
+// are published and which are guesses.
+const MACHINE = {
+  // About 6 ms at more than an octave up, then a long, nearly pure tone that
+  // sinks the last semitone to 49.5 Hz.
+  kick: (k, sr) => {
+    let phase = 0;
+    const b = make(sr, 1.25, (t) => {
+      const hz = 49.5 * (1 + 0.06 * Math.exp(-t / 0.09)) + 75 / (1 + Math.exp((t - 0.006) / 0.0008));
+      phase += (TAU * hz) / sr;
+      return Math.tanh(1.1 * Math.sin(phase) * decay(t, 0.95));
+    });
+    return mix([b, 1], [hiss(sr, 11, 0.004, 'low', 2500, 0.7), 0.12]);
+  },
+  snare: (k, sr) => mix([ring(sr, 173, 0.15, 1.05), 0.8], [ring(sr, 336, 0.1, 1.05), 0.55], [hiss(sr, 23, 0.17, 'high', 1800, 0.7), 0.42]),
+  rim: (k, sr) => filter(mix([ring(sr, 1667, 0.03), 1], [ring(sr, 455, 0.035), 0.8]), sr, 'high', 400),
+  clap: (k, sr) => { // three bursts, then a longer one with a roomy tail
+    const n = hiss(sr, 37, 9, 'band', 1000, 1.4).slice(0, Math.ceil(sr * 0.4));
+    return n.map((x, i) => {
+      const t = i / sr;
+      return x * (t < 0.03 ? Math.exp(-(t % 0.01) / 0.0035) : 0.75 * Math.exp(-(t - 0.03) / 0.012) + 0.35 * decay(t - 0.03, 0.3));
+    });
+  },
+  tomL: (k, sr) => mix([ring(sr, 90, 0.5, 1.25), 1], [hiss(sr, 47, 0.25, 'low', 900, 0.7), 0.06]),
+  tomM: (k, sr) => mix([ring(sr, 135, 0.4, 1.25), 1], [hiss(sr, 53, 0.22, 'low', 1100, 0.7), 0.06]),
+  tomH: (k, sr) => mix([ring(sr, 185, 0.32, 1.25), 1], [hiss(sr, 59, 0.2, 'low', 1300, 0.7), 0.06]),
+  congaL: (k, sr) => ring(sr, 185, 0.3, 1.1),
+  congaH: (k, sr) => ring(sr, 250, 0.24, 1.1),
+  clave: (k, sr) => ring(sr, 2500, 0.06),
+  cowbell: (k, sr) => { // a hard front on a longer ring
+    const b = make(sr, 0.5, (t) => (((t * 540) % 1 < 0.5 ? 1 : -1) + ((t * 800) % 1 < 0.5 ? 1 : -1)) * (0.55 * decay(t, 0.04) + 0.45 * decay(t, 0.4)));
+    return filter(b, sr, 'band', 900, 1);
+  },
+  crash: (k, sr) => mix([clash(sr, 1.4, 7100, 5000), 1], [clash(sr, 0.6, 3400, 2500), 0.5]),
+  hatC: (k, sr) => clash(sr, 0.055, 8000, 6500),
+  hatO: (k, sr) => clash(sr, 0.5, 8000, 6500),
+  shaker: (k, sr) => hiss(sr, 79, 0.035, 'high', 5500, 0.8, 0.012),
+};
+
+// A long low tone sounds louder than a short one with the same peak.
+export const trim = (voice, kit) => (kit === 'machine' && voice === 'kick' ? 0.6 : 1);
+
 // name shown, General MIDI drum note, level in the mix
 export const VOICES = {
   kick: ['Kick', 36, 1], snare: ['Snare', 38, 0.82], rim: ['Rim', 37, 0.6], clap: ['Clap', 39, 0.7],
@@ -126,7 +179,7 @@ export const VOICES = {
 
 export function render(voice, kit, sr) {
   const k = KIT[kit];
-  let b = VOICE[voice](k, sr);
+  let b = ((kit === 'machine' && MACHINE[voice]) || VOICE[voice])(k, sr);
   if (k.low) b = filter(b, sr, 'low', k.low);
   if (kit === 'dust') for (let i = 0; i < b.length; i++) b[i] = Math.round(b[i] * 48) / 48; // a worn sampler
   let peak = 0;

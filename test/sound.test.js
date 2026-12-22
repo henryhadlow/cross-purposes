@@ -19,6 +19,22 @@ test('kits differ', () => {
   assert.equal(new Set(Object.keys(KITS).map(sig)).size, 4);
 });
 
+test('the Machine kick jumps, then sinks to a long low tone', () => {
+  const sr = 48000;
+  const b = render('kick', 'machine', sr);
+  const pitch = (from, to) => { // from the upward zero crossings
+    const at = [];
+    for (let i = Math.floor(from * sr); i < to * sr; i++) if (b[i] < 0 && b[i + 1] >= 0) at.push(i + b[i] / (b[i] - b[i + 1]));
+    return ((at.length - 1) * sr) / (at[at.length - 1] - at[0]);
+  };
+  const early = pitch(0.03, 0.1);
+  const late = pitch(0.4, 0.7);
+  assert.ok(Math.abs(late - 49.5) < 0.4, `${late}`);
+  assert.ok(early > late + 0.8 && early < late * 1.07, `${early}`);
+  const level = (from) => Math.max(...b.slice(from * sr, (from + 0.03) * sr).map(Math.abs));
+  assert.ok(level(0.4) > 0.1 && level(1.1) < 0.02);
+});
+
 test('MIDI out uses General MIDI drum notes, one to a sound', () => {
   assert.deepEqual([VOICES.kick[1], VOICES.snare[1], VOICES.hatC[1], VOICES.hatO[1], VOICES.clave[1], VOICES.cowbell[1]], [36, 38, 42, 46, 75, 56]);
   const notes = Object.values(VOICES).map((v) => v[1]);

@@ -1,6 +1,6 @@
 // Web Audio: plays the drum sounds from memory through one effects chain.
 
-import { render, VOICES } from './drums.js';
+import { render, trim, VOICES } from './drums.js';
 
 const BUSES = ['low', 'back', 'hats', 'bell', 'shaker', 'hits', 'fill', 'live'];
 const PAN = { hatC: 0.18, hatO: 0.18, ride: 0.3, crash: -0.25, tomH: -0.2, tomL: 0.25, clave: -0.28, cowbell: -0.28, block: -0.28, shaker: 0.35, tamb: 0.3, congaL: 0.22, congaH: 0.12, slap: 0.12, bongoL: -0.15, bongoH: -0.22, timbL: 0.12, timbH: -0.12 };
@@ -14,6 +14,7 @@ export class AudioEngine {
     this.bendBy = 0;
     this.buffers = new Map(); // "kit:voice"
     this.openHat = null;
+    this.boom = null; // the Machine kick still ringing
     this.live = new Set();
   }
 
@@ -123,7 +124,7 @@ export class AudioEngine {
     src.playbackRate.value = 1 + (Math.random() - 0.5) * 0.016; // no two hits quite alike
     src.detune.value = (this.tune + this.bendBy) * 100;
     const amp = ctx.createGain();
-    amp.gain.value = VOICES[voice][2] * (0.12 + 0.88 * vel * vel);
+    amp.gain.value = VOICES[voice][2] * trim(voice, this.kit) * (0.12 + 0.88 * vel * vel);
     const tone = ctx.createBiquadFilter(); // softer hits are duller as well as quieter
     tone.type = 'lowpass';
     tone.frequency.value = 2200 + 16000 * vel;
@@ -133,6 +134,10 @@ export class AudioEngine {
     if (CHOKES[voice]) { // a closed hat shuts an open one
       if (this.openHat && this.openHat.t <= t) this.openHat.amp.gain.setTargetAtTime(0, t, 0.008);
       this.openHat = voice === 'hatO' ? { amp, t, live: layer === 'live' } : null;
+    }
+    if (voice === 'kick') { // one long kick at a time, so they never pile up
+      this.boom?.gain.setTargetAtTime(0, t, 0.004);
+      this.boom = this.kit === 'machine' ? amp : null;
     }
     src.start(t);
     this.live.add(src);

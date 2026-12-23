@@ -4,7 +4,7 @@
 import { PARAMS, LAYERS, KITS } from './engine.js';
 import { JOBS, JOB_ORDER, GROOVES, LADDERS, rungIndex } from './rhythm.js';
 import { VOICES } from './drums.js';
-import { PADS, TOP, PROFILES, targetLabel } from './midi.js';
+import { PROFILES, targetLabel } from './midi.js';
 import { drawCircle } from './circle.js';
 import { drawLanes, ALONG_LAYERS } from './along.js';
 import { DRUMS, SETUP } from './kit.js';
@@ -20,13 +20,21 @@ const el = (tag, props = {}, ...kids) => {
   n.append(...kids);
   return n;
 };
-const NOTES = ['C', 'C♯', 'D', 'D♯', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'A♯', 'B'];
-const BLACK = new Set([1, 3, 6, 8, 10]);
-const KEY_CAPS = [...'AWSEDFTGYHUJ'];
-const RUNG_CAPS = [...'1234567890-='];
-const PAD_CAPS = [...'ZXCVBNM,'];
-const PAD_ACTIONS = [...PADS.map((v) => `hit:${v}`), 'fill:short', 'fill:bar', 'loopRec:0', 'loopPlay:0'];
-const TOP_CAPS = { 'fill:short': 'I', 'fill:long': 'O', 'fill:bar': 'P', 'fill:roll': '[', 'fill:land': ']' };
+// The page is laid out like a computer keyboard, a row for each kind of thing.
+// Codes name places on the keyboard, so the rows hold on any layout.
+const row = (codes, caps) => codes.split(' ').map((code, i) => ({ code, cap: caps[i] }));
+export const ROWS = {
+  rungs: row('Digit1 Digit2 Digit3 Digit4 Digit5 Digit6 Digit7 Digit8 Digit9 Digit0 Minus Equal', '1234567890-='),
+  grooves: row('KeyQ KeyW KeyE KeyR KeyT KeyY KeyU KeyI KeyO KeyP BracketLeft BracketRight', 'QWERTYUIOP[]'),
+  drums: row('KeyA KeyS KeyD KeyF KeyG KeyH KeyJ KeyK KeyL Semicolon Quote', "ASDFGHJKL;'"),
+  fills: row('KeyZ KeyX KeyC KeyV KeyB KeyN KeyM Comma', 'ZXCVBNM,'),
+};
+const hits = (s) => s.split(' ').map((v) => `hit:${v}`);
+export const DRUM_SETS = [
+  hits('kick snare hatC hatO clap rim tomL tomM tomH crash ride'),
+  hits('congaL congaH slap bongoL bongoH timbL timbH cowbell clave tamb shaker'),
+];
+export const FILL_ACTIONS = ['fill:short', 'fill:long', 'fill:bar', 'fill:roll', 'fill:land', 'loopRec:0', 'loopPlay:0', 'tap'];
 const LAYER_LABEL = { low: 'Low', back: 'Backbeat', hats: 'Hats', bell: 'Bell', shaker: 'Shaker' };
 const SOUND_LABEL = { ...Object.fromEntries(Object.entries(VOICES).map(([k, v]) => [k, v[0]])), hat: 'Hat' };
 const percent = (v) => `${Math.round(v * 100)}`;
@@ -34,6 +42,12 @@ const SHOW = {
   'fx.tune': (v) => (Math.abs(v) < 0.05 ? '0' : `${v > 0 ? '+' : ''}${v.toFixed(1)}`),
   'fx.filter': (v) => (Math.abs(v - 0.5) < 0.02 ? 'open' : v < 0.5 ? 'darker' : 'thinner'),
   busy: (v) => (Math.abs(v - 0.5) < 0.02 ? 'as written' : v < 0.5 ? 'sparser' : 'more ghosts'),
+};
+
+const FIGURES = { Two: 2, two: 2, Three: 3, three: 3, Four: 4, four: 4, Five: 5, five: 5 };
+const shortName = (name) => {
+  const s = name.replace(/ \(.*\)/, '');
+  return / against /.test(s) ? s.replace(/\w+/g, (w) => FIGURES[w] ?? w) : s;
 };
 
 export function buildUI(inst, midi) {
@@ -108,45 +122,69 @@ export function buildUI(inst, midi) {
 
   // ---- groove keys -------------------------------------------------------------
 
+  const cap = (text) => el('kbd', { className: 'cap', textContent: text, 'aria-hidden': 'true' });
   const keys = [];
   JOB_ORDER.forEach((job, j) => {
-    const row = el('div', { className: 'keys' });
+    const group = el('div', { className: 'job-keys' });
     for (let i = j * 3; i < j * 3 + 3; i++) {
-      const key = el('button', { type: 'button', className: `key${BLACK.has(i) ? ' black' : ''}` },
-        el('span', { className: 'tag', textContent: 'next' }),
-        el('b', { textContent: GROOVES[i].name }), el('small', { textContent: GROOVES[i].hint }),
-        el('span', { className: 'cap' }, el('span', { textContent: NOTES[i] }), el('span', { textContent: KEY_CAPS[i] })));
+      const key = el('button', { type: 'button', className: 'key groove' },
+        el('span', { className: 'top' }, cap(ROWS.grooves[i].cap), el('span', { className: 'tag' })),
+        el('b', { textContent: GROOVES[i].name }), el('small', { textContent: GROOVES[i].hint }));
       holdable(key, (vel) => inst.pressKey(i, vel), () => inst.releaseKey(i));
-      row.append(learnable(key, `act:key:${i}`));
+      group.append(learnable(key, `act:key:${i}`));
       keys.push(key);
     }
     $('jobs').append(el('div', { className: 'job', data: { job } },
-      el('div', { className: 'job-head' }, el('b', { textContent: JOBS[job].name }), el('span', { textContent: JOBS[job].does })), row));
+      el('div', { className: 'job-head' }, el('b', { textContent: JOBS[job].name }), el('span', { textContent: JOBS[job].does })), group));
   });
 
-  const rungs = NOTES.map((note, i) => {
-    const b = el('button', { type: 'button', className: `small${BLACK.has(i) ? ' black' : ''}` });
+  const rungs = ROWS.rungs.map(({ cap: c }, i) => {
+    const name = el('b');
+    const b = el('button', { type: 'button', className: 'key rung' }, cap(c), name);
     holdable(b, () => inst.setRung(i));
     $('rungs').append(b);
-    return b;
+    return { b, name };
   });
 
   const flashers = new Map(); // action -> nodes to light up
   const flash = (action) => {
     for (const n of flashers.get(action) ?? []) { n.classList.add('hit'); setTimeout(() => n.classList.remove('hit'), 110); }
   };
-  const actionButton = (action, className, ...kids) => {
-    const b = holdable(el('button', { type: 'button', className }, ...kids), (vel) => inst.action(action, true, vel));
-    flashers.set(action, [...(flashers.get(action) ?? []), b]);
-    return learnable(b, `act:${action}`);
+  const actionKey = (action, c) => {
+    const name = el('b', { textContent: targetLabel(`act:${action}`).replace('Tambourine', 'Tamb') });
+    const b = holdable(el('button', { type: 'button', className: 'key' }, cap(c), name), (vel) => inst.action(action, true, vel));
+    flashers.set(action, [b]);
+    return { b: learnable(b, `act:${action}`), name };
   };
-  TOP.forEach((action, i) => {
-    $('top').append(actionButton(action, `small${BLACK.has(i) ? ' black' : ''}`, targetLabel(`act:${action}`),
-      el('i', { textContent: `${NOTES[i % 12]}${TOP_CAPS[action] ? `  ·  ${TOP_CAPS[action]}` : ''}` })));
-  });
-  PAD_ACTIONS.forEach((action, i) => {
-    $('pads').append(actionButton(action, 'pad', targetLabel(`act:${action}`), el('small', { textContent: `${i >= 8 ? '⇧ ' : ''}${PAD_CAPS[i % 8]}` })));
-  });
+
+  // Two sets of drums share the home row. Shift shows the other one for as
+  // long as it is held, so the page always shows what the keys will play.
+  const drumKeys = DRUM_SETS.map((set) => set.map((action, i) => actionKey(action, ROWS.drums[i].cap).b));
+  drumKeys.flat().forEach((b) => $('drums').append(b));
+  let drumSet = 0;
+  let shifted = false;
+  const shownSet = () => (shifted ? 1 - drumSet : drumSet);
+  function paintDrums() {
+    drumKeys.forEach((set, n) => set.forEach((b) => { b.hidden = n !== shownSet(); }));
+    $('swap').replaceChildren(shownSet() ? 'Drum kit' : 'Hand drums', cap('Shift'));
+    $('swap').setAttribute('aria-label', shownSet() ? 'Show the drum kit' : 'Show the hand drums');
+  }
+  $('swap').addEventListener('click', () => { drumSet = 1 - drumSet; paintDrums(); });
+  paintDrums();
+
+  const fillKeys = Object.fromEntries(FILL_ACTIONS.map((action, i) => {
+    const key = actionKey(action, ROWS.fills[i].cap);
+    $('fills').append(key.b);
+    return [action, key];
+  }));
+  for (const a of ['loopRec:0', 'loopPlay:0']) fillKeys[a].b.dataset.role = 'loop';
+  fillKeys['loopRec:0'].b.classList.add('gap');
+  fillKeys.tap.b.dataset.role = 'time';
+  fillKeys.tap.b.classList.add('gap');
+  const space = el('b');
+  const spaceKey = el('button', { type: 'button', className: 'key space', data: { role: 'time' } }, cap('Space'), space);
+  spaceKey.addEventListener('click', () => inst.toggle());
+  $('fills').append(learnable(spaceKey, 'act:play'));
 
   // ---- layers, feel, sound -------------------------------------------------------
 
@@ -169,9 +207,10 @@ export function buildUI(inst, midi) {
   function paintRungs() {
     const ladder = LADDERS[inst.state.metre];
     const now = rungIndex(inst.state.metre, inst.state.tension);
-    rungs.forEach((b, i) => {
+    rungs.forEach(({ b, name }, i) => {
       const r = ladder[i];
-      b.replaceChildren(r ? r.name.replace(/ \((?!3-2).*\)/, '') : '', el('i', { textContent: `${NOTES[i]}  ·  ${RUNG_CAPS[i]}` }));
+      name.textContent = r ? shortName(r.name) : '';
+      b.style.setProperty('--t', r ? i / (ladder.length - 1) : 0);
       b.disabled = !r;
       b.classList.toggle('on', i === now);
       b.setAttribute('aria-pressed', i === now);
@@ -192,8 +231,10 @@ export function buildUI(inst, midi) {
       k.classList.toggle('on', i === g.slot);
       k.setAttribute('aria-pressed', i === g.slot);
       k.classList.toggle('waiting', inst.pending?.slot === i);
-      k.classList.toggle('next1', inst.playing && inst.next[0].slot === i);
-      k.classList.toggle('next2', inst.playing && inst.next[1]?.slot === i);
+      const at = inst.playing ? inst.next.findIndex((n) => n.slot === i) : -1;
+      k.classList.toggle('next1', at === 0);
+      k.classList.toggle('next2', at === 1);
+      k.querySelector('.tag').textContent = ['next', 'or'][at] ?? '';
     });
     const signature = JSON.stringify([inst.playing, inst.next.map((n) => [n.slot, n.why])]);
     if ($('next').dataset.sig === signature) return; // leave the buttons alone while they are being clicked
@@ -229,11 +270,19 @@ export function buildUI(inst, midi) {
       play.disabled = !full && here !== 'rec';
       clear.disabled = !full && here === 'stop';
     });
+    const { rec, play } = loops[0]; // the N and M keys show the same thing
+    const recKey = fillKeys['loopRec:0'];
+    const playKey = fillKeys['loopPlay:0'];
+    recKey.name.textContent = rec.textContent === 'Record' ? 'Record loop' : rec.textContent;
+    recKey.b.classList.toggle('rec', rec.classList.contains('rec'));
+    playKey.name.textContent = play.textContent === 'Play' ? 'Play loop' : play.textContent === 'Stop' ? 'Stop loop' : play.textContent;
+    playKey.b.classList.toggle('live', play.classList.contains('live'));
+    playKey.b.disabled = play.disabled;
     $('loopHint').textContent = {
       armed: inst.playing ? 'Recording starts at the next bar.' : 'Recording starts with the first thing you play.',
-      rec: 'Pads, groove changes, fills and tension are all being kept. Finish rounds up to a whole bar.',
-      dub: 'Pads and changes are being added on top.',
-    }[L.mode] ?? 'Records pads, groove changes, fills and tension, in whole bars.';
+      rec: 'Drums, groove changes, fills and tension are all being kept. Finish rounds up to a whole bar.',
+      dub: 'Drums and changes are being added on top.',
+    }[L.mode] ?? 'Records drums, groove changes, fills and tension, in whole bars.';
   }
 
   // ---- play along --------------------------------------------------------------------------
@@ -359,11 +408,12 @@ export function buildUI(inst, midi) {
   inst.on('loop', paintLoops);
   inst.on('play', (on) => {
     $('play').textContent = on ? 'Stop' : 'Play';
+    space.textContent = $('play').textContent;
     $('play').setAttribute('aria-pressed', on);
     paintGroove(); paintLoops();
     $('fit').textContent = '';
     if (!on) $('caption').textContent = 'Press Play, or any coloured key.';
-    else if (!inst.demo) $('caption').textContent = 'Try the key marked next, or slide the tension up.';
+    else if (!inst.demo) $('caption').textContent = 'Try the key marked next, or press → for more tension.';
   });
   inst.on('demo', (say) => { $('demo').textContent = inst.demo ? 'Stop demo' : 'Demo'; $('demo').setAttribute('aria-pressed', !!inst.demo); if (say) $('caption').textContent = say; });
   inst.on('land', (slot, home) => { if (home && !inst.demo) $('caption').textContent = 'Landed.'; });
@@ -379,8 +429,12 @@ export function buildUI(inst, midi) {
   }
 
   for (const [path, paint] of painters) paint(inst.get(path));
+  space.textContent = 'Play';
   paintGroove(); paintRungs(); paintLoops(); paintMidi(); paintMine();
   requestAnimationFrame(frame);
 
+  return {
+    setShift(on) { if (on !== shifted) { shifted = on; paintDrums(); } },
+    drumAction: (i) => DRUM_SETS[shownSet()][i],
+  };
 }
-export { PAD_ACTIONS };

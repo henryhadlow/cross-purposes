@@ -165,12 +165,12 @@ export const GROOVES = [
     '3/4': ['X.....x.....', '........X...', 'x.x.x.x.x.x.'],
     '12/8': ['X.....x.x...', '...X.....X..', 'x.xx.xx.xx.x'],
     '7/8': ['X.....x.......', '....X.....X...', 'x.x.x.x.x.x.x.'] } },
-  { name: 'Soft feet', hint: 'the rim plays the knob’s rhythm', rim: true, bars: {
+  { name: 'Soft feet', hint: 'the rim plays the rhythm', rim: true, bars: {
     '4/4': ['X..ox..ox..ox..o', T, 'x.o.x.o.x.o.x.o.'],
     '3/4': ['X......ox...', T, 'x...x.o.x...'],
     '12/8': ['X.....x.....', T, 'x..x..x..x..'],
     '7/8': ['X.......x.....', T, 'x...x...x.o.o.'] } },
-  { name: 'Shell', hint: 'a busy shell pattern on top', rim: true, follow: { low: 'join' }, bars: {
+  { name: 'Shell', hint: 'a busy shell on top', rim: true, follow: { low: 'join' }, bars: {
     '4/4': ['X.....x.........', '....x.......X...', 'x.xx.x.xx.x.xx.x'], // hats: cáscara, 3-2
     '3/4': ['X.....x.....', '....x...x...', 'x.xx.x.xx.x.'],
     '12/8': ['X.....x.....', '...x.....x..', 'x.x.xx.x.x.x'],
@@ -185,29 +185,29 @@ export const GROOVES = [
     '3/4': ['X.....x...x.', '....X...X..x', '..O...O...O.'],
     '12/8': ['X..x.xX..x.x', '...X.....X.x', '..O..O..O..O'],
     '7/8': ['X.....x.X.....', '....X.....X..x', '..O...O...O.O.'] } },
-  { name: 'Under', hint: 'the low drum plays the knob’s rhythm', follow: { hats: 'accent' }, bars: {
+  { name: 'Under', hint: 'the low drum plays the rhythm', follow: { hats: 'accent' }, bars: {
     '4/4': [T, '....X.......X...', 'x.x.x.x.x.x.x.x.'],
     '3/4': [T, '....x...X...', 'x.x.x.x.x.x.'],
     '12/8': [T, '...X.....X..', 'x..x..x..x..'],
     '7/8': [T, '....X.....X...', 'x.x.x.x.x.x.x.'] } },
-  { name: 'Across', hint: 'hats in groups that ignore the beat', follow: { low: 'join' }, bars: {
+  { name: 'Across', hint: 'the hats ignore the beat', follow: { low: 'join' }, bars: {
     '4/4': ['X.......x.......', '....X.......X...', 'X.oX.oX.oX.oX.oX'],
     '3/4': ['X...........', '........X...', 'X.oX.oX.oX.o'],
     '12/8': ['X.....x.....', '...X.....X..', 'X.o.X.o.X.o.'],
     '7/8': ['X.......x.....', '....X.....X...', 'X.oX.oX.oX.oX.'] } },
-  { name: 'Late', hint: 'the snare lands beside the beat', follow: { low: 'join', hats: 'gaps' }, bars: {
+  { name: 'Late', hint: 'the snare misses the beat', follow: { low: 'join', hats: 'gaps' }, bars: {
     '4/4': ['X...............', '.......X..X.....', 'x.x.x.x.x.x.x.x.'],
     '3/4': ['X...........', '......X...x.', 'x.x.x.x.x.x.'],
     '12/8': ['X.....x.....', '.....X.....X', 'x..x..x..x..'],
     '7/8': ['X.............', '......X.....X.', 'x.x.x.x.x.x.x.'] } },
-  { name: 'Stop-time', hint: 'everyone hits the knob’s rhythm', bars: {
+  { name: 'Stop-time', hint: 'everyone hits the rhythm', bars: {
     '4/4': [T, T, ''], '3/4': [T, T, ''], '12/8': [T, T, ''], '7/8': [T, T, ''] } },
   { name: 'Drop', hint: 'no low drum, no snare', follow: { hats: 'gaps' }, bars: {
     '4/4': ['', '', 'x.o.x.o.x.o.x.o.'],
     '3/4': ['', '', 'x.o.x.o.x.o.'],
     '12/8': ['', '', 'x.ox.ox.ox.o'],
     '7/8': ['', '', 'x.o.x.o.x.o.o.'] } },
-  { name: 'Half-time', hint: 'the same speed, half the backbeats', bars: {
+  { name: 'Half-time', hint: 'half as many backbeats', bars: {
     '4/4': ['X.....x.........', '........X.......', 'X...x...X...x...'],
     '3/4': ['X...........', '........X...', 'X...........'],
     '12/8': ['X....x......', '......X.....', 'X..x..X..x..'],

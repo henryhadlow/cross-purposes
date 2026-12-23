@@ -40,14 +40,29 @@ files with relative paths, so GitHub Pages can serve it as it is.
 **Changes land** sets when a new groove comes in: at once, on the next beat or
 at the next bar. A key pressed just after the line counts as on it.
 
+### The keys on the page
+
+The page is laid out like a computer keyboard, one row for each kind of thing,
+and each kind has its own colour. The letter in the corner of a key is the one
+to press, or click it: lower down on the key is louder.
+
+| Row | Does | Colour |
+|---|---|---|
+| Numbers | The rhythm, plainest first | From teal to red along the bottom edge, like the tension slider |
+| Q to ] | The twelve grooves | One for each job, below |
+| A to ' | Drums. *Hand drums*, or holding Shift, swaps the set | Brown |
+| Z to B | Fills | Plum |
+| N, M | Loop 1 | Slate |
+| Comma, Space | Tap tempo, play or stop | Grey |
+
 ### The twelve grooves
 
 | Job | Keys | Grooves |
 |---|---|---|
-| Settle (teal) | C, C♯, D | *Floor*, *Backbeat*, *Soft feet* |
-| Push (yellow) | D♯, E, F | *Shell*, *Drive*, *Lift* |
-| Pull (red) | F♯, G, G♯ | *Under*, *Across*, *Late* |
-| Break (blue) | A, A♯, B | *Stop-time*, *Drop*, *Half-time* |
+| Settle (teal) | Q, W, E | *Floor*, *Backbeat*, *Soft feet* |
+| Push (yellow) | R, T, Y | *Shell*, *Drive*, *Lift* |
+| Pull (red) | U, I, O | *Under*, *Across*, *Late* |
+| Break (blue) | P, [, ] | *Stop-time*, *Drop*, *Half-time* |
 
 Every groove is written out for 4/4, 3/4, 12/8 and 7/8.
 
@@ -69,21 +84,21 @@ hits it is missing, in *Late* the hats leave gaps for it, and in *Stop-time*
 everyone plays it together. Cross-rhythms are never swung, so they stay even.
 12/8 ignores swing, because it already has its lilt.
 
-### Pads, fills and looper
+### Drums, fills and looper
 
-- **Pads** play single hits on top. **Snap hits** holds back a hit that is
+- **Drums** play single hits on top. **Snap hits** holds back a hit that is
   slightly early. A late hit sounds straight away, and is only tidied up on the
   loop.
 - **Fills** run to the end of the bar, lean on the knob's rhythm and end with a
   crash on the one.
-- **Looper**: three loops that keep pads, groove changes, fills and tension, in
+- **Looper**: three loops that keep drums, groove changes, fills and tension, in
   whole bars. Record, play, Finish. *Add* layers more on top.
 
 ### Play along
 
 The other view shows hats, snare and kick as three lanes with the count
 underneath. Choose which part **you play** and its marks go hollow and silent.
-Play the pads or an electronic drum kit, and your hits are marked on the lanes.
+Play the drum keys or an electronic drum kit, and your hits are marked on the lanes.
 
 ### Kits
 
@@ -101,16 +116,21 @@ bongos, timbales or slap, so those are the same as in *Studio*.
 
 ## Computer keyboard
 
+The rows above are the main thing. The keys go by where they sit, so on a
+keyboard that is not British or American the printed letters may differ.
+
 | Keys | Does |
 |---|---|
-| A W S E D F T G Y H U J | The twelve grooves |
-| 1 to = | The rhythm on the knob |
+| 1 to = | The rhythm |
+| Q to ] | The twelve grooves |
+| A S D F G H J K L ; ' | Kick, snare, hat, open hat, clap, rim, low, mid and high tom, crash, ride |
+| The same with Shift | Low and high conga, slap, low and high bongo, low and high timbale, cowbell, clave, tambourine, shaker |
+| Z X C V B | Fills: one beat, half bar, whole bar, snare build, crash |
+| N, M | Record, or play, loop 1 |
+| , | Tap tempo |
 | ← → | Less or more tension |
 | ↑ ↓ | Tempo |
-| Z X C V B N M , | Pads 1 to 8; with Shift, 9 to 16 |
-| I O P [ ] | Fills: one beat, half bar, whole bar, snare build, crash |
 | Space | Play or stop |
-| Q, R | Tap tempo, record loop 1 |
 | Esc | Stop everything |
 
 ## Arturia MiniLab 37
@@ -121,7 +141,7 @@ on a computer can do this; Safari, iPhones and iPads cannot.
 | On the keyboard | Does |
 |---|---|
 | Bottom octave, C2 to B2 | The rhythm on the knob, plainest first |
-| Middle octave, C3 to B3 | The twelve grooves |
+| Middle octave, C3 to B3 | The twelve grooves, in the same order as on the page |
 | Top octave, C4 to C5 | White keys: hand drums. Black keys: fills |
 | Pads, bank 1 (notes 36 to 43, channel 10) | Kick, snare, hat, open hat, rim, clap, low tom, crash |
 | Pads, bank 2 (notes 44 to 51) | High tom, ride, cowbell, tambourine, one-beat fill, whole-bar fill, loop 1 record, loop 1 play |

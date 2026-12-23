@@ -45,7 +45,7 @@
       <div class="tension" data-learn="tension">
         <div class="tension-head"><label for="tension">Tension</label><span id="grooveName"></span></div>
         <input type="range" id="tension" min="0" max="1" step="any">
-        <div class="tension-ends" aria-hidden="true"><span>with the beat</span><span>against it</span></div>
+        <div class="tension-ends" aria-hidden="true"><span><kbd>←</kbd> with the beat</span><span>against it <kbd>→</kbd></span></div>
       </div>
 
       <div class="next" id="next"></div>
@@ -56,22 +56,11 @@
     </div>
   </section>
 
-  <section class="jobs" id="jobs" aria-label="Groove keys"></section>
-
-  <section class="octaves">
-    <div>
-      <h3>Rhythm on the knob <small>bottom octave</small></h3>
-      <div class="rungs" id="rungs"></div>
-    </div>
-    <div>
-      <h3>Hand drums and fills <small>top octave</small></h3>
-      <div class="top" id="top"></div>
-    </div>
-  </section>
-
-  <section>
-    <h3>Pads <small>two banks of eight</small></h3>
-    <div class="pads" id="pads"></div>
+  <section class="deck" id="deck" aria-label="Keys, laid out like a computer keyboard">
+    <div class="deck-row r-rhythm" data-role="rhythm"><div class="deck-name"><b>Rhythm</b><span>plain to tangled</span></div><div class="deck-keys" id="rungs"></div></div>
+    <div class="deck-row r-groove"><div class="deck-name"><b>Groove</b><span>four jobs</span></div><div class="deck-keys" id="jobs"></div></div>
+    <div class="deck-row r-drums" data-role="drums"><div class="deck-name"><b>Drums</b><button type="button" class="swap" id="swap"></button></div><div class="deck-keys" id="drums"></div></div>
+    <div class="deck-row r-fills" data-role="fills"><div class="deck-name"><b>Fills</b><span>run to the one</span></div><div class="deck-keys" id="fills"></div></div>
   </section>
 
   <section>
@@ -93,7 +82,7 @@
       <h3>Sound</h3>
       <div class="sliders" id="fx"></div>
     </div>
-    <div>
+    <div data-role="loop">
       <h3>Looper</h3>
       <div class="loops" id="loops"></div>
       <p class="hint" id="loopHint"></p>
@@ -136,19 +125,20 @@
     <summary>Computer keyboard, colours and sources</summary>
     <div class="setup-body help">
       <dl>
-        <dt><kbd>A</kbd> <kbd>W</kbd> <kbd>S</kbd> <kbd>E</kbd> <kbd>D</kbd> <kbd>F</kbd> <kbd>T</kbd> <kbd>G</kbd> <kbd>Y</kbd> <kbd>H</kbd> <kbd>U</kbd> <kbd>J</kbd></dt><dd>The twelve grooves</dd>
-        <dt><kbd>1</kbd> to <kbd>=</kbd></dt><dd>Rhythm on the knob</dd>
+        <dt><kbd>1</kbd> to <kbd>=</kbd></dt><dd>The rhythm, plainest first</dd>
+        <dt><kbd>Q</kbd> to <kbd>]</kbd></dt><dd>The twelve grooves, three to a colour</dd>
+        <dt><kbd>A</kbd> to <kbd>'</kbd></dt><dd>Drums; hold <kbd>Shift</kbd> for hand drums</dd>
+        <dt><kbd>Z</kbd> to <kbd>B</kbd></dt><dd>Fills</dd>
+        <dt><kbd>N</kbd> <kbd>M</kbd></dt><dd>Record and play loop 1</dd>
+        <dt><kbd>,</kbd></dt><dd>Tap tempo</dd>
         <dt><kbd>←</kbd> <kbd>→</kbd></dt><dd>Less or more tension</dd>
         <dt><kbd>↑</kbd> <kbd>↓</kbd></dt><dd>Tempo</dd>
-        <dt><kbd>Z</kbd> to <kbd>,</kbd></dt><dd>Pads 1 to 8; hold Shift for 9 to 16</dd>
-        <dt><kbd>I</kbd> <kbd>O</kbd> <kbd>P</kbd> <kbd>[</kbd> <kbd>]</kbd></dt><dd>Fills: one beat, half bar, whole bar, snare build, crash</dd>
         <dt><kbd>Space</kbd></dt><dd>Play or stop</dd>
-        <dt><kbd>Q</kbd> <kbd>R</kbd></dt><dd>Tap tempo, record loop 1</dd>
         <dt><kbd>Esc</kbd></dt><dd>Stop everything</dd>
       </dl>
       <div>
         <p>Teal grooves settle on the beat. Yellow ones push into the next bar. Red ones pull against the beat. Blue ones break it open. The <b>next</b> mark shows where the rhythm usually wants to go from here.</p>
-        <p>On the circle, the shape with dots at its corners is the rhythm on the knob and the plain outline is the beat. Dashed arrows run from a hit to the stronger beat it skipped, which is where it wants to land.</p>
+        <p>On the circle, the shape with dots at its corners is the rhythm you chose and the plain outline is the beat. Dashed arrows run from a hit to the stronger beat it skipped, which is where it wants to land.</p>
         <p>The clave, bell and cross-rhythm patterns come from Cuba, West, Central and Southern Africa, Brazil, Bulgaria and the Arab world. The README lists the sources for each one.</p>
       </div>
     </div>

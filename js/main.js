@@ -30,8 +30,10 @@ inst.on('change', () => {
 // Browsers allow sound only after a click or key press, so the first one
 // anywhere on the page switches it on, before anything else handles it.
 const wake = () => { audio.start(inst.state).catch(() => {}); };
-window.addEventListener('pointerdown', wake, true);
-window.addEventListener('keydown', wake, true);
+// A mouse or key counts as soon as it goes down. On a touch screen only lifting
+// the finger counts, so listen for that as well: it is what iPhones need. This
+// stays on, because a phone also stops the sound when it locks or takes a call.
+for (const type of ['pointerdown', 'keydown', 'pointerup', 'touchend', 'click']) window.addEventListener(type, wake, true);
 
 const page = buildUI(inst, midi);
 

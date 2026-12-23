@@ -23,6 +23,8 @@ export class AudioEngine {
   // Must be called from a click or key press.
   async start(state) {
     if (!this.ctx) {
+      // An instrument should sound with the iPhone's silent switch on, as a music app does.
+      try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch { /* not offered here */ }
       const Ctx = window.AudioContext || window.webkitAudioContext;
       this.ctx = new Ctx({ latencyHint: 'interactive' });
       this.build();

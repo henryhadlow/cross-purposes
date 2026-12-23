@@ -115,6 +115,13 @@ How long each sound lasts, the clap, the filtering of the hats and cymbal, and
 the balance between them are judgement. The 808 has no ride, block, tambourine,
 bongos, timbales or slap, so those are the same as in *Studio*.
 
+## On a phone or tablet
+
+It works by touch, without MIDI on an iPhone or iPad. The first tap switches the
+sound on, when you lift your finger. It asks the phone to play even with the
+silent switch on, which needs a recent version of iOS. **The fix for sound on
+iPhones has not been tried on a real one.**
+
 ## Computer keyboard
 
 The rows above are the main thing. The keys go by where they sit, so on a

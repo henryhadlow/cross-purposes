@@ -43,17 +43,18 @@ at the next bar. A key pressed just after the line counts as on it.
 ### The keys on the page
 
 The page is laid out like a computer keyboard, one row for each kind of thing,
-and each kind has its own colour. The letter in the corner of a key is the one
-to press, or click it: lower down on the key is louder.
+and each kind has its own colour. Black means it is
+selected. The letter in the corner of a key is the one to press, or click it: lower down on the key is louder.
 
 | Row | Does | Colour |
 |---|---|---|
-| Numbers | The rhythm, plainest first. The time signature is just above, because each one has its own set | From teal to red along the bottom edge, like the tension slider |
+| Numbers | The rhythm, plainest first. Above them are the time signature, because each one has its own set, and the tempo | From teal to red along the bottom edge, like the tension slider |
 | Q to ] | The twelve grooves | One for each job, below |
 | A to ' | Drums. *Hand drums*, or holding Shift, swaps the set | Brown |
 | Z to B | Fills | Plum |
 | N, M | Loop 1 | Slate |
-| Comma, Space | Tap tempo, play or stop | Grey |
+| Space | Play or stop | Sand |
+| Comma | Tap tempo, shown beside the tempo | Cream |
 
 ### The twelve grooves
 

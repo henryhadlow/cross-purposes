@@ -35,6 +35,7 @@ export const DRUM_SETS = [
   hits('congaL congaH slap bongoL bongoH timbL timbH cowbell clave tamb shaker'),
 ];
 export const FILL_ACTIONS = ['fill:short', 'fill:long', 'fill:bar', 'fill:roll', 'fill:land', 'loopRec:0', 'loopPlay:0', 'tap'];
+const METRE_FEEL = { '4/4': 'four square', '3/4': 'a waltz', '12/8': 'rolling threes', '7/8': 'one short of eight' };
 const LAYER_LABEL = { low: 'Low', back: 'Backbeat', hats: 'Hats', bell: 'Bell', shaker: 'Shaker' };
 const SOUND_LABEL = { ...Object.fromEntries(Object.entries(VOICES).map(([k, v]) => [k, v[0]])), hat: 'Hat' };
 const percent = (v) => `${Math.round(v * 100)}`;
@@ -110,10 +111,13 @@ export function buildUI(inst, midi) {
   let learning = false;
   $('play').addEventListener('click', () => inst.toggle());
   $('demo').addEventListener('click', () => inst.playDemo());
-  $('tap').addEventListener('click', () => inst.tap());
+  holdable($('tap'), () => inst.tap());
+  $('slower').addEventListener('click', () => inst.set('tempo', inst.state.tempo - 2));
+  $('faster').addEventListener('click', () => inst.set('tempo', inst.state.tempo + 2));
   $('tempo').addEventListener('change', (e) => { if (e.target.value) inst.set('tempo', e.target.value); e.target.value = inst.state.tempo; e.target.blur(); });
   painters.set('tempo', (v) => { if (document.activeElement !== $('tempo')) $('tempo').value = v; });
   segment($('metre'), 'metre');
+  for (const b of $('metre').children) b.append(el('small', { textContent: METRE_FEEL[b.textContent] }));
   select($('kit'), 'kit', KITS);
   segment($('landing'), 'landing', { now: 'at once', beat: 'next beat', bar: 'next bar' });
   segment($('swingGrid'), 'swingGrid', { 8: 'Swing 8ths', 16: 'Swing 16ths' });
@@ -174,13 +178,13 @@ export function buildUI(inst, midi) {
   $('swap').addEventListener('click', () => { drumSet = 1 - drumSet; paintDrums(); });
   paintDrums();
 
-  const fillKeys = Object.fromEntries(FILL_ACTIONS.map((action, i) => {
+  // Tap has its key too, but sits beside the tempo.
+  const fillKeys = Object.fromEntries(FILL_ACTIONS.filter((a) => a !== 'tap').map((action, i) => {
     const key = actionKey(action, ROWS.fills[i].cap);
     $('fills').append(key.b);
     return [action, key];
   }));
   for (const a of ['loopRec:0', 'loopPlay:0']) fillKeys[a].b.dataset.role = 'loop';
-  fillKeys.tap.b.dataset.role = 'time';
   const space = el('b');
   const spaceKey = el('button', { type: 'button', className: 'key space end', data: { role: 'time' } }, cap('Space'), space);
   spaceKey.addEventListener('click', () => inst.toggle());

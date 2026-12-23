@@ -15,8 +15,6 @@
   <div class="transport">
     <button type="button" class="go" id="play" data-learn="act:play">Play</button>
     <button type="button" class="btn" id="demo">Demo</button>
-    <label class="tempo" data-learn="tempo"><span>Tempo</span><input type="number" id="tempo" min="50" max="200" step="1" inputmode="numeric"></label>
-    <button type="button" class="btn" id="tap" data-learn="act:tap">Tap</button>
     <label class="pick" data-learn="kit"><span>Kit</span><select id="kit"></select></label>
   </div>
   <button type="button" class="pill" id="midiPill">Connect MIDI</button>
@@ -44,20 +42,33 @@
       <div class="tension" data-learn="tension">
         <div class="tension-head"><label for="tension">Tension</label><span id="grooveName"></span></div>
         <input type="range" id="tension" min="0" max="1" step="any">
-        <div class="tension-ends" aria-hidden="true"><span><kbd>←</kbd> with the beat</span><span>against it <kbd>→</kbd></span></div>
+        <div class="tension-ends" aria-hidden="true"><span>← with the beat</span><span>against it →</span></div>
       </div>
 
       <div class="next" id="next"></div>
       <div class="pull"><span id="pullLabel">Pull towards the one</span><div class="pull-bar"><i id="pullBar"></i></div></div>
 
-      <div class="land-row"><span>Changes land</span><div class="seg" id="landing" data-learn="landing" role="group" aria-label="When changes land"></div></div>
-      <p class="caption" id="caption" aria-live="polite">Press Play, or any coloured key.</p>
+      <div class="land-row"><span>Changes land</span><div class="seg" id="landing" data-learn="landing" role="group" aria-label="When changes land"></div>
+        <p class="caption" id="caption" aria-live="polite">Press Play, or any coloured key.</p></div>
     </div>
   </section>
 
   <section class="deck" id="deck" aria-label="Keys, laid out like a computer keyboard">
-    <div class="deck-row r-time"><div class="deck-name" id="timeName">Time</div><div class="deck-keys" id="metre" data-learn="metre" role="group" aria-labelledby="timeName"></div></div>
-    <div class="deck-row r-rhythm" data-role="rhythm"><div class="deck-name"><b>Rhythm</b></div><div class="deck-keys" id="rungs"></div></div>
+    <div class="deck-row r-rhythm" data-role="rhythm">
+      <div class="deck-name"><b>Rhythm</b></div>
+      <div class="deck-stack">
+        <div class="bar-row">
+          <div id="metre" data-learn="metre" role="group" aria-label="Time signature"></div>
+          <div class="speed">
+            <label class="tempo" data-learn="tempo"><input type="number" id="tempo" min="50" max="200" step="1" inputmode="numeric" aria-label="Tempo in beats a minute"><small>beats a minute</small></label>
+            <button type="button" id="slower" aria-label="Slower">↓</button>
+            <button type="button" id="faster" aria-label="Faster">↑</button>
+            <button type="button" id="tap" data-learn="act:tap"><span class="cap" aria-hidden="true">,</span>Tap</button>
+          </div>
+        </div>
+        <div class="deck-keys" id="rungs"></div>
+      </div>
+    </div>
     <div class="deck-row r-groove" data-role="groove"><div class="deck-name"><b>Groove</b></div><div class="deck-keys" id="jobs"></div></div>
     <div class="deck-row r-drums" data-role="drums"><button type="button" class="deck-name" id="swap"></button><div class="deck-keys" id="drums"></div></div>
     <div class="deck-row r-fills" data-role="fills"><div class="deck-name"><b>Fills</b></div><div class="deck-keys" id="fills"></div></div>

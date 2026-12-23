@@ -125,8 +125,8 @@ bongos, timbales or slap, so those are the same as in *Studio*.
 
 It works by touch, without MIDI on an iPhone or iPad. The first tap switches the
 sound on, when you lift your finger. It asks the phone to play even with the
-silent switch on, which needs a recent version of iOS. **The fix for sound on
-iPhones has not been tried on a real one.**
+silent switch on, which needs a recent version of iOS. Sound has been
+checked on a real iPhone.
 
 ## Computer keyboard
 

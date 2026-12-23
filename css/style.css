@@ -100,6 +100,7 @@ input[type="range"]::-moz-range-thumb { width: 12px; height: 12px; border-radius
 .land-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
 .land-row .seg button { min-height: 34px; }
 .caption { margin: 0 0 0 10px; font-weight: 600; min-height: 21px; flex: 1 1 260px; }
+.caption:empty { display: none; }
 
 /* The keys, laid out like a computer keyboard 13.75 keys wide: the row names
    take the place of Tab, Caps Lock and Shift, which sets the stagger. Each row

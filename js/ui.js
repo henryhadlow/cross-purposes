@@ -420,11 +420,9 @@ export function buildUI(inst, midi) {
     $('play').setAttribute('aria-pressed', on);
     paintGroove(); paintLoops();
     $('fit').textContent = '';
-    if (!on) $('caption').textContent = 'Press Play, or any coloured key.';
-    else if (!inst.demo) $('caption').textContent = 'Now try the key marked next.';
+    if (!on || !inst.demo) $('caption').textContent = ''; // only the demo talks
   });
-  inst.on('demo', (say) => { $('demo').textContent = inst.demo ? 'Stop demo' : 'Demo'; $('demo').setAttribute('aria-pressed', !!inst.demo); if (say) $('caption').textContent = say; });
-  inst.on('land', (slot, home) => { if (home && !inst.demo) $('caption').textContent = 'Landed.'; });
+  inst.on('demo', (say) => { $('demo').textContent = inst.demo ? 'Stop demo' : 'Demo'; $('demo').setAttribute('aria-pressed', !!inst.demo); $('caption').textContent = say; });
   inst.on('fill', (f) => { if (f) flash(`fill:${f.kind}`); });
 
   function frame() {

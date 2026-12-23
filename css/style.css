@@ -243,7 +243,12 @@ body.learning [data-learn].target { outline-style: solid; outline-color: var(--p
   #jobs { grid-template-columns: 1fr; row-gap: 9px; }
   .deck .cap { display: none; } /* no keyboard to point at */
   .key, .groove { min-height: 50px; justify-content: center; }
-  .groove .top { min-height: 0; }
+  /* next and or sit in a line of their own under the name, kept free so nothing moves */
+  .groove { padding: 6px 9px 7px; gap: 3px; }
+  .groove .top { order: 1; min-height: 14px; }
+  .groove .tag, .next2 .tag { background: none; padding: 0; font-size: 13px; color: color-mix(in srgb, var(--job) var(--depth, 72%), var(--ink)); }
+  .next2 .tag { font-weight: 500; }
+  .job-head { padding-bottom: 2px; }
   .along { min-height: 0; }
   #lanes { height: 200px; }
   .key small { display: none; }

@@ -48,11 +48,18 @@ section { margin-bottom: 26px; }
 h3 { margin: 0 0 9px; font: 700 17px/1.2 var(--display); }
 h3 small { font: 500 13px var(--body); color: var(--soft); margin-left: 5px; }
 
-.stage { display: grid; grid-template-columns: minmax(0, clamp(310px, 40vh, 430px)) minmax(0, 1fr); gap: 20px 44px; align-items: center; margin-bottom: 12px; position: relative; }
+.stage { display: grid; grid-template-columns: minmax(0, clamp(286px, 37vh, 430px)) minmax(0, 1fr); gap: 20px 44px; align-items: center; margin-bottom: 12px; position: relative; }
 .drum { min-width: 0; }
 .views { display: flex; position: absolute; right: 0; top: 0; }
 .views button { min-height: 32px; font-size: 13px; }
 .drum { align-self: start; }
+/* Eight bars, in two fours. A ring in a groove's colour shows where it will come in. */
+.phrase { display: flex; justify-content: center; align-items: center; gap: 9px; height: 18px; margin-top: 6px; }
+.phrase i { width: 9px; height: 9px; border-radius: 50%; background: var(--rule); }
+.phrase i:nth-child(5) { margin-left: 13px; }
+.phrase .done { background: color-mix(in srgb, var(--ink) 55%, var(--paper)); }
+.phrase .here { background: var(--ink); transform: scale(1.45); }
+.phrase .due { outline: 3px solid var(--job); outline-offset: 2px; }
 #circle { display: block; width: 100%; aspect-ratio: 1; }
 .along { padding-top: 14px; min-height: 400px; }
 #lanes { display: block; width: 100%; height: 270px; }

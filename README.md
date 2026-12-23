@@ -37,8 +37,14 @@ files with relative paths, so GitHub Pages can serve it as it is.
    it, move one named rhythm at a time.
 4. When it feels stretched, press a teal key. It lands on the one with a crash.
 
-**Changes land** sets when a new groove comes in: at once, on the next beat or
-at the next bar. A key pressed just after the line counts as on it.
+**Changes land** sets when a new groove comes in: at once, on the next beat, at
+the next bar, or at the next group of 4 or 8 bars. A key pressed just after the
+line counts as on it.
+
+The eight dots under the circle count the bars from when you pressed Play, in two
+fours. A ring in the groove's colour shows the bar it will come in on. To make
+the most of a long wait, choose *next 8*, press a groove, then play a fill in the
+last bar.
 
 ### The keys on the page
 

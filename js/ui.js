@@ -1,8 +1,8 @@
 // The page: builds the controls, keeps them in step with the instrument and
 // draws the display.
 
-import { PARAMS, LAYERS, KITS } from './engine.js';
-import { JOBS, JOB_ORDER, GROOVES, LADDERS, rungIndex } from './rhythm.js';
+import { PARAMS, LAYERS, KITS, PHRASE } from './engine.js';
+import { JOBS, JOB_ORDER, jobOf, GROOVES, LADDERS, rungIndex } from './rhythm.js';
 import { VOICES } from './drums.js';
 import { PROFILES, targetLabel } from './midi.js';
 import { drawCircle } from './circle.js';
@@ -119,7 +119,11 @@ export function buildUI(inst, midi) {
   segment($('metre'), 'metre');
   for (const b of $('metre').children) b.append(el('small', { textContent: METRE_FEEL[b.textContent] }));
   select($('kit'), 'kit', KITS);
-  segment($('landing'), 'landing', { now: 'at once', beat: 'next beat', bar: 'next bar' });
+  segment($('landing'), 'landing', { now: 'at once', beat: 'next beat', bar: 'next bar', bar4: 'next 4', bar8: 'next 8' });
+  $('landing').children[3].title = 'Waits for the next group of four bars';
+  $('landing').children[4].title = 'Waits for the next group of eight bars';
+  const dots = Array.from({ length: PHRASE }, () => el('i'));
+  $('phrase').append(...dots);
   segment($('swingGrid'), 'swingGrid', { 8: 'Swing 8ths', 16: 'Swing 16ths' });
   toggle($('crash'), 'crash');
   toggle($('latch'), 'latch');
@@ -417,7 +421,7 @@ export function buildUI(inst, midi) {
     paintGroove(); paintLoops();
     $('fit').textContent = '';
     if (!on) $('caption').textContent = 'Press Play, or any coloured key.';
-    else if (!inst.demo) $('caption').textContent = 'Try the key marked next, or press → for more tension.';
+    else if (!inst.demo) $('caption').textContent = 'Now try the key marked next.';
   });
   inst.on('demo', (say) => { $('demo').textContent = inst.demo ? 'Stop demo' : 'Demo'; $('demo').setAttribute('aria-pressed', !!inst.demo); if (say) $('caption').textContent = say; });
   inst.on('land', (slot, home) => { if (home && !inst.demo) $('caption').textContent = 'Landed.'; });
@@ -427,6 +431,13 @@ export function buildUI(inst, midi) {
     if (view === 'circle') drawCircle($('circle'), inst);
     else drawLanes($('lanes'), inst);
     $('pullBar').style.transform = `scaleX(${inst.pull()})`;
+    const heard = inst.playing ? inst.position().bar % PHRASE : -1;
+    const due = inst.pending ? inst.pending.bar % PHRASE : -1;
+    dots.forEach((d, i) => {
+      d.className = i === heard ? 'here' : i < heard ? 'done' : '';
+      if (i === due) { d.classList.add('due'); d.dataset.job = jobOf(inst.pending.slot); }
+      else delete d.dataset.job;
+    });
     const pos = inst.loopPosition();
     loops.forEach(({ bar }, i) => { bar.style.transform = `scaleX(${pos !== null && inst.loop.slot === i ? pos : 0})`; });
     requestAnimationFrame(frame);

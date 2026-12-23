@@ -89,6 +89,35 @@ test('changes land on the next bar, the next beat, or straight away', () => {
   close(when('bar', 2.3), 4);
 });
 
+test('changes can wait for the next 4 or 8 bars', () => {
+  // At 120 a bar of 4/4 lasts 2 seconds, so four bars are 8 and eight are 16.
+  const when = (landing, press, then, metre = '4/4') => {
+    const { inst, run } = rig();
+    const landed = [];
+    inst.on('land', () => landed.push([inst.bar, inst.timeAt(inst.cursor) - 10]));
+    inst.set('metre', metre);
+    inst.set('tempo', 120);
+    inst.set('landing', landing);
+    inst.pressKey(0);
+    run(press);
+    inst.pressKey(6);
+    if (then) { run(1); inst.set('landing', then); }
+    run(20);
+    assert.equal(landed.length, 1, 'comes in once');
+    return landed[0];
+  };
+  assert.deepEqual(when('bar4', 0.7).map(Math.round), [4, 8]);
+  assert.deepEqual(when('bar4', 9).map(Math.round), [8, 16]);
+  assert.deepEqual(when('bar8', 9).map(Math.round), [8, 16]);
+  assert.deepEqual(when('bar8', 15.5).map(Math.round), [8, 16], 'the last bar is not too late');
+  assert.deepEqual(when('bar8', 2.05).map(Math.round), [8, 16], 'just late for an ordinary bar still waits');
+  const [bar, at] = when('bar4', 8.05);
+  assert.equal(bar, 4);
+  assert.ok(at < 8.2, 'just late for the four still counts');
+  assert.equal(when('bar4', 0.7, null, '7/8')[0], 4);
+  assert.deepEqual(when('bar8', 2.5, 'bar').map(Math.round), [2, 4], 'a waiting change follows a new choice');
+});
+
 test('a change on the bar line replaces the whole bar', () => {
   const { inst, run, of } = rig();
   inst.set('tempo', 120);

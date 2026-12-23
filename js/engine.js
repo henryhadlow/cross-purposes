@@ -18,6 +18,9 @@ export const LAYER_SOUNDS = {
   shaker: ['shaker', 'tamb', 'hat'],
 };
 
+export const PHRASE = 8; // bars in a phrase, counted from Play
+const PHRASES = { bar4: 4, bar8: 8 }; // landings that wait for a line of bars
+
 const float = (min, max, label) => ({ type: 'float', min, max, label });
 const int = (min, max, label) => ({ type: 'int', min, max, label });
 const bool = (label) => ({ type: 'bool', label });
@@ -29,7 +32,7 @@ export const PARAMS = {
   tempo: int(50, 200, 'Tempo'),
   metre: pick(Object.keys(METRES), 'Time'),
   kit: pick(Object.keys(KITS), 'Kit'),
-  landing: pick(['now', 'beat', 'bar'], 'Changes land'),
+  landing: pick(['now', 'beat', 'bar', 'bar4', 'bar8'], 'Changes land'),
   latch: bool('Keep playing'),
   busy: float(0, 1, 'Busy'),
   swing: float(0, 1, 'Swing'),
@@ -163,6 +166,8 @@ export class Instrument {
       if (!this.playing) { this.metre = value; this.rebuild(); }
     } else if (path === 'tension') {
       if (this.rungNo() !== oldRung) this.queueRung();
+    } else if (path === 'landing') { // a groove already waiting follows the new choice
+      if (this.pending) { Object.assign(this.pending, this.landingPoint(value)); this.tick(); }
     } else if (REBUILD.has(path)) this.rebuild();
     for (const s of this.sinks) s.param?.(path, value, this.state);
     this.emit('change', path, value);
@@ -285,6 +290,11 @@ export class Instrument {
 
   // Where a change made at `now` should come in: { bar, step }.
   landingPoint(mode, now = this.clock.now()) {
+    const every = PHRASES[mode];
+    if (every) { // the bar line it would take, then on to the first of 4 or 8
+      const { bar, step } = this.landingPoint('bar', now);
+      return bar % every ? { bar: Math.ceil(bar / every) * every, step: 0 } : { bar, step };
+    }
     if (mode === 'now') return { bar: this.bar, step: this.cursor };
     const at = this.stepAt(now);
     const late = GRACE / this.stepDur();

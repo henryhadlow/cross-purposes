@@ -33,7 +33,7 @@ files with relative paths, so GitHub Pages can serve it as it is.
 
 1. Press **Demo** for 50 seconds of everything it does, or press any groove key.
 2. Press the key marked **next**. The change waits for the bar line.
-3. Slide **Tension** up while it plays. The bell, and whichever drums follow
+3. Move the coloured **tension** slider right while it plays. The bell, and whichever drums follow
    it, move one named rhythm at a time.
 4. When it feels stretched, press a teal key. It lands on the one with a crash.
 

@@ -75,8 +75,6 @@ h3 small { font: 500 13px var(--body); color: var(--soft); margin-left: 5px; }
 h2 { margin: 7px 0 4px; font: 700 clamp(28px, 3.7vw, 48px)/1.04 var(--display); letter-spacing: -0.02em; min-height: 1.04em; }
 .credit { margin: 0 0 14px; max-width: 84ch; min-height: 21px; }
 .credit em { color: var(--soft); font-style: normal; }
-.tension-head { display: flex; justify-content: space-between; font-weight: 700; }
-.tension-head span { color: var(--soft); font-weight: 500; }
 .tension-ends { display: flex; justify-content: space-between; color: var(--soft); font-size: 13px; }
 
 input[type="range"] { -webkit-appearance: none; appearance: none; width: 100%; height: 26px; background: none; margin: 0; cursor: pointer; }
@@ -238,13 +236,21 @@ body.learning [data-learn].target { outline-style: solid; outline-color: var(--p
   .btn, .go, .pill, .seg button, select { padding: 0 9px; }
   .go { min-width: 62px; }
   main { padding: 10px 14px 48px; display: flex; flex-direction: column; }
-  main > * { order: 4; }
+  main > * { order: 10; }
   .views { position: static; margin-bottom: 4px; }
-  .stage { display: contents; } /* circle, then the keys, then the words */
+  /* One column, each control beside what it changes: the circle, the grooves and
+     when they land, the rhythm and its slider and name, then drums and fills. */
+  .stage, .now, .deck { display: contents; }
   .drum { order: 1; max-width: 330px; width: 100%; margin: 0 auto 10px; align-self: center; }
-  .deck { order: 2; margin-bottom: 22px; }
-  .r-groove { order: -1; }
-  .now { order: 3; margin-bottom: 26px; }
+  .r-groove { order: 2; margin-bottom: 12px; }
+  .land-row { order: 3; margin-bottom: 22px; }
+  .r-rhythm { order: 4; margin-bottom: 6px; }
+  .tension { order: 5; }
+  h2 { order: 6; margin-top: 12px; font-size: 23px; }
+  .credit { order: 7; min-height: 42px; }
+  .r-drums { order: 8; margin-bottom: 16px; }
+  .r-fills { order: 9; margin-bottom: 26px; }
+  .job-line, .next { display: none; } /* the grooves already say both */
   #jobs { grid-template-columns: 1fr; row-gap: 9px; }
   .deck .cap { display: none; } /* no keyboard to point at */
   .key, .groove { min-height: 50px; justify-content: center; }
@@ -265,7 +271,7 @@ body.learning [data-learn].target { outline-style: solid; outline-color: var(--p
   #metre button { min-height: 50px; font-size: 23px; padding: 0 9px; }
   #metre small { display: none; }
   #tap { justify-content: center; }
-  .caption { margin: 0; }
+  .caption { margin: 0; flex-basis: 100%; }
   .space { grid-column: span 1; }
 }
 @media (prefers-reduced-motion: reduce) { .groove.waiting { animation: none; } }

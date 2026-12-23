@@ -234,7 +234,6 @@ export function buildUI(inst, midi) {
     $('rhythmName').textContent = g.rhythm.name;
     $('rhythmNote').textContent = g.rhythm.note;
     $('rhythmFrom').textContent = g.rhythm.from;
-    $('grooveName').textContent = `on the ${g.name} groove`;
     keys.forEach((k, i) => {
       k.classList.toggle('on', i === g.slot);
       k.setAttribute('aria-pressed', i === g.slot);

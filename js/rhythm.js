@@ -131,12 +131,6 @@ export function carry(debt, tension, job) {
   return clamp(debt + 0.06 + tension * 0.22);
 }
 
-// How hard the downbeat is pulling at this point in the bar.
-export function pullAt(metre, step, tension, debt) {
-  const through = clamp(step / METRES[metre].steps);
-  return clamp((0.15 + tension * 0.6 + debt * 0.5) * through ** 2);
-}
-
 // ---- jobs and grooves ------------------------------------------------------------
 
 export const JOBS = {

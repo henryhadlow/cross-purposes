@@ -36,7 +36,6 @@ export function drawCircle(canvas, inst) {
   const c = width / 2;
   const R = width / 2 - 4;
   const { step, phase } = inst.position();
-  const pull = inst.pull();
   const angle = (at) => (at / steps) * Math.PI * 2 - Math.PI / 2;
   const at = (s, r) => [c + Math.cos(angle(s)) * R * r, c + Math.sin(angle(s)) * R * r];
   const shape = (onsets, r) => { g.beginPath(); onsets.forEach((o, i) => (i ? g.lineTo : g.moveTo).apply(g, at(o, r))); g.closePath(); };
@@ -48,12 +47,6 @@ export function drawCircle(canvas, inst) {
 
   // the drum head
   g.beginPath(); g.arc(c, c, R * 0.86, 0, 7); g.fillStyle = '#fbf6ea'; g.fill();
-
-  // the pull: a wedge that fills back from the one as it gets nearer
-  if (pull > 0.02) {
-    g.beginPath(); g.moveTo(c, c); g.arc(c, c, R * 0.86, angle(0) - pull * 1.1, angle(0)); g.closePath();
-    g.globalAlpha = 0.12 + pull * 0.25; g.fillStyle = JOB_COLOURS.pull; g.fill(); g.globalAlpha = 1;
-  }
 
   // the knob's rhythm against the beat
   shape(groove.rhythm.onsets, RINGS.bell); g.globalAlpha = 0.22; g.fillStyle = colour; g.fill(); g.globalAlpha = 1;

@@ -428,7 +428,6 @@ export function buildUI(inst, midi) {
   function frame() {
     if (view === 'circle') drawCircle($('circle'), inst);
     else drawLanes($('lanes'), inst);
-    $('pullBar').style.transform = `scaleX(${inst.pull()})`;
     const heard = inst.playing ? inst.position().bar % PHRASE : -1;
     const due = inst.pending ? inst.pending.bar % PHRASE : -1;
     dots.forEach((d, i) => {

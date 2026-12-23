@@ -3,7 +3,7 @@
 // out) and knows nothing about the page or Web Audio, so it runs under node.
 
 import {
-  METRES, LADDERS, GROOVES, FILLS, buildGroove, rungIndex, jobOf, nextJobs, carry, pullAt,
+  METRES, LADDERS, GROOVES, FILLS, buildGroove, rungIndex, jobOf, nextJobs, carry,
   fillStart, fillHits, swung, nearestStep, clamp, mod,
 } from './rhythm.js';
 import { fitHit } from './kit.js';
@@ -215,11 +215,6 @@ export class Instrument {
     if (step < 0 && bar > 0) { step += this.steps; bar -= 1; }
     step = clamp(step, 0, this.steps - 1e-6);
     return { bar, step, phase: step / this.steps };
-  }
-
-  pull() {
-    if (!this.playing) return 0;
-    return pullAt(this.metre, this.position().step, this.groove.tension, this.debt);
   }
 
   tap() {

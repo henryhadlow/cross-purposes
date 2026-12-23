@@ -80,8 +80,7 @@ Twelve o'clock is the one and the hand goes round once a bar. The filled shape
 is the rhythm on the knob and the plain outline is the beat, so three against
 four is a triangle crossing a square. The rings, from the outside in, are bell,
 hats, shaker, backbeat and low. Dashed arrows run from a hit to the stronger
-beat it skipped. The red wedge at the top grows as the pull towards the one
-gets stronger.
+beat it skipped.
 
 ### Layers
 

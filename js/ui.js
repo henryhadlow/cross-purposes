@@ -238,7 +238,7 @@ export function buildUI(inst, midi) {
       const at = inst.playing ? inst.next.findIndex((n) => n.slot === i) : -1;
       k.classList.toggle('next1', at === 0);
       k.classList.toggle('next2', at === 1);
-      k.querySelector('.tag').textContent = ['next', 'or'][at] ?? '';
+      k.querySelector('.tag').textContent = ['next', 'alt'][at] ?? '';
     });
     const signature = JSON.stringify([inst.playing, inst.next.map((n) => [n.slot, n.why])]);
     if ($('next').dataset.sig === signature) return; // leave the buttons alone while they are being clicked

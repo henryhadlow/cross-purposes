@@ -56,10 +56,11 @@
   </section>
 
   <section class="deck" id="deck" aria-label="Keys, laid out like a computer keyboard">
-    <div class="deck-row r-rhythm" data-role="rhythm"><div class="deck-name"><b>Rhythm</b><div class="seg" id="metre" data-learn="metre" role="group" aria-label="Time signature"></div></div><div class="deck-keys" id="rungs"></div></div>
-    <div class="deck-row r-groove"><div class="deck-name"><b>Groove</b><span>four jobs</span></div><div class="deck-keys" id="jobs"></div></div>
-    <div class="deck-row r-drums" data-role="drums"><div class="deck-name"><b>Drums</b><button type="button" class="swap" id="swap"></button></div><div class="deck-keys" id="drums"></div></div>
-    <div class="deck-row r-fills" data-role="fills"><div class="deck-name"><b>Fills</b><span>run to the one</span></div><div class="deck-keys" id="fills"></div></div>
+    <div class="deck-row r-time"><div class="deck-name" id="timeName">Time</div><div class="deck-keys" id="metre" data-learn="metre" role="group" aria-labelledby="timeName"></div></div>
+    <div class="deck-row r-rhythm" data-role="rhythm"><div class="deck-name"><b>Rhythm</b></div><div class="deck-keys" id="rungs"></div></div>
+    <div class="deck-row r-groove" data-role="groove"><div class="deck-name"><b>Groove</b></div><div class="deck-keys" id="jobs"></div></div>
+    <div class="deck-row r-drums" data-role="drums"><button type="button" class="deck-name" id="swap"></button><div class="deck-keys" id="drums"></div></div>
+    <div class="deck-row r-fills" data-role="fills"><div class="deck-name"><b>Fills</b></div><div class="deck-keys" id="fills"></div></div>
   </section>
 
   <section>

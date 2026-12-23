@@ -142,6 +142,7 @@ export function buildUI(inst, midi) {
     const name = el('b');
     const b = el('button', { type: 'button', className: 'key rung' }, cap(c), name);
     holdable(b, () => inst.setRung(i));
+    b.classList.toggle('end', i === 11);
     $('rungs').append(b);
     return { b, name };
   });
@@ -161,12 +162,13 @@ export function buildUI(inst, midi) {
   // long as it is held, so the page always shows what the keys will play.
   const drumKeys = DRUM_SETS.map((set) => set.map((action, i) => actionKey(action, ROWS.drums[i].cap).b));
   drumKeys.flat().forEach((b) => $('drums').append(b));
+  drumKeys.forEach((set) => set.at(-1).classList.add('end'));
   let drumSet = 0;
   let shifted = false;
   const shownSet = () => (shifted ? 1 - drumSet : drumSet);
   function paintDrums() {
     drumKeys.forEach((set, n) => set.forEach((b) => { b.hidden = n !== shownSet(); }));
-    $('swap').replaceChildren(shownSet() ? 'Drum kit' : 'Hand drums', cap('Shift'));
+    $('swap').replaceChildren(el('b', { textContent: shownSet() ? 'Hand drums' : 'Drums' }), el('span', {}, cap('Shift'), shownSet() ? ' drum kit' : ' hand drums'));
     $('swap').setAttribute('aria-label', shownSet() ? 'Show the drum kit' : 'Show the hand drums');
   }
   $('swap').addEventListener('click', () => { drumSet = 1 - drumSet; paintDrums(); });
@@ -178,11 +180,9 @@ export function buildUI(inst, midi) {
     return [action, key];
   }));
   for (const a of ['loopRec:0', 'loopPlay:0']) fillKeys[a].b.dataset.role = 'loop';
-  fillKeys['loopRec:0'].b.classList.add('gap');
   fillKeys.tap.b.dataset.role = 'time';
-  fillKeys.tap.b.classList.add('gap');
   const space = el('b');
-  const spaceKey = el('button', { type: 'button', className: 'key space', data: { role: 'time' } }, cap('Space'), space);
+  const spaceKey = el('button', { type: 'button', className: 'key space end', data: { role: 'time' } }, cap('Space'), space);
   spaceKey.addEventListener('click', () => inst.toggle());
   $('fills').append(learnable(spaceKey, 'act:play'));
 

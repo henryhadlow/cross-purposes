@@ -43,8 +43,9 @@ at the next bar. A key pressed just after the line counts as on it.
 ### The keys on the page
 
 The page is laid out like a computer keyboard, one row for each kind of thing,
-and each kind has its own colour. Black means it is
-selected. The letter in the corner of a key is the one to press, or click it: lower down on the key is louder.
+and each kind has its own colour. Pale colour
+means ready and full colour means playing; the rhythm and time signature in use
+are black. The letter in the corner of a key is the one to press, or click it: lower down on the key is louder.
 
 | Row | Does | Colour |
 |---|---|---|

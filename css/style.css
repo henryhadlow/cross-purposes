@@ -153,6 +153,7 @@ input[type="range"]::-moz-range-thumb { width: 12px; height: 12px; border-radius
 .groove small { font-size: 12px; line-height: 1.2; }
 .groove:hover:not(:disabled) { filter: none; background: color-mix(in srgb, var(--job) 18%, transparent); }
 .groove.on, .groove.on:hover:not(:disabled) { background: var(--job); color: var(--on-job); }
+.groove.on .cap, .key.hit .cap { opacity: 1; }
 .groove.waiting { animation: wait 0.4s infinite alternate; }
 @keyframes wait { from { background: color-mix(in srgb, var(--job) 65%, var(--paper)); } to { background: color-mix(in srgb, var(--job) 25%, var(--paper)); } }
 .tag { font: 700 12px/1 var(--body); padding: 4px 6px; background: var(--job); color: var(--on-job); }

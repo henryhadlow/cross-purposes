@@ -46,7 +46,7 @@ const SHOW = {
 
 const FIGURES = { Two: 2, two: 2, Three: 3, three: 3, Four: 4, four: 4, Five: 5, five: 5 };
 const shortName = (name) => {
-  const s = name.replace(/ \(.*\)/, '');
+  const s = name.replace(/ \(.*\)| in 12\/8/, '');
   return / against /.test(s) ? s.replace(/\w+/g, (w) => FIGURES[w] ?? w) : s;
 };
 

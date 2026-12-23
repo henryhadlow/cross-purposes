@@ -17,7 +17,6 @@
     <button type="button" class="btn" id="demo">Demo</button>
     <label class="tempo" data-learn="tempo"><span>Tempo</span><input type="number" id="tempo" min="50" max="200" step="1" inputmode="numeric"></label>
     <button type="button" class="btn" id="tap" data-learn="act:tap">Tap</button>
-    <div class="seg" id="metre" data-learn="metre" role="group" aria-label="Time signature"></div>
     <label class="pick" data-learn="kit"><span>Kit</span><select id="kit"></select></label>
   </div>
   <button type="button" class="pill" id="midiPill">Connect MIDI</button>
@@ -57,7 +56,7 @@
   </section>
 
   <section class="deck" id="deck" aria-label="Keys, laid out like a computer keyboard">
-    <div class="deck-row r-rhythm" data-role="rhythm"><div class="deck-name"><b>Rhythm</b><span>plain to tangled</span></div><div class="deck-keys" id="rungs"></div></div>
+    <div class="deck-row r-rhythm" data-role="rhythm"><div class="deck-name"><b>Rhythm</b><div class="seg" id="metre" data-learn="metre" role="group" aria-label="Time signature"></div></div><div class="deck-keys" id="rungs"></div></div>
     <div class="deck-row r-groove"><div class="deck-name"><b>Groove</b><span>four jobs</span></div><div class="deck-keys" id="jobs"></div></div>
     <div class="deck-row r-drums" data-role="drums"><div class="deck-name"><b>Drums</b><button type="button" class="swap" id="swap"></button></div><div class="deck-keys" id="drums"></div></div>
     <div class="deck-row r-fills" data-role="fills"><div class="deck-name"><b>Fills</b><span>run to the one</span></div><div class="deck-keys" id="fills"></div></div>

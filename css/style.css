@@ -65,7 +65,7 @@ h3 small { font: 500 13px var(--body); color: var(--soft); margin-left: 5px; }
 .job-line { margin: 0; min-height: 32px; color: var(--soft); }
 .job-line b { display: inline-block; background: var(--job); color: var(--on-job); padding: 2px 11px; border-radius: 3px; margin-right: 5px; }
 h2 { margin: 7px 0 4px; font: 700 clamp(28px, 3.7vw, 48px)/1.04 var(--display); letter-spacing: -0.02em; min-height: 1.04em; }
-.credit { margin: 0 0 14px; max-width: 60ch; min-height: 21px; }
+.credit { margin: 0 0 14px; max-width: 84ch; min-height: 21px; }
 .credit em { color: var(--soft); font-style: normal; }
 .tension-head { display: flex; justify-content: space-between; font-weight: 700; }
 .tension-head span { color: var(--soft); font-weight: 500; }
@@ -100,6 +100,8 @@ input[type="range"]::-moz-range-thumb { width: 12px; height: 12px; border-radius
 .deck-name span { display: block; margin-top: 3px; color: var(--soft); font-size: 12px; line-height: 1.25; }
 .swap { border: 0; background: none; padding: 5px 0; font-size: 13px; line-height: 1.5; font-weight: 600; text-align: left; text-decoration: underline; text-underline-offset: 3px; }
 .swap .cap { display: table; margin-top: 2px; }
+#metre { display: grid; grid-template-columns: 1fr 1fr; gap: 3px; margin-top: 4px; }
+#metre button { min-height: 24px; padding: 0; margin: 0; border-width: 1.5px; border-radius: 4px; font-size: 12.5px; line-height: 1; }
 .deck-keys { display: grid; gap: var(--gap); }
 #rungs { grid-template-columns: repeat(12, 1fr); margin-right: calc(var(--u) * 0.5); }
 #jobs { grid-template-columns: repeat(4, 1fr); margin-left: calc(var(--u) * 0.5); }
@@ -177,6 +179,8 @@ body.learning [data-learn].target { outline-style: solid; outline-color: var(--p
 @media (max-width: 1180px) { /* too narrow for the whole keyboard: rows wrap instead */
   .deck-row { grid-template-columns: minmax(0, 1fr); gap: 6px; }
   .deck-name { display: flex; align-items: baseline; gap: 8px; }
+  #metre { grid-template-columns: repeat(4, 52px); margin: 0; }
+  #metre button { min-height: 30px; }
   .swap { padding: 0; }
   .swap .cap { display: inline-block; margin: 0 0 0 5px; }
   .r-groove .deck-name { display: none; }

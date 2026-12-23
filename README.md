@@ -48,7 +48,7 @@ to press, or click it: lower down on the key is louder.
 
 | Row | Does | Colour |
 |---|---|---|
-| Numbers | The rhythm, plainest first | From teal to red along the bottom edge, like the tension slider |
+| Numbers | The rhythm, plainest first. The time signature sits beside them, because each one has its own set | From teal to red along the bottom edge, like the tension slider |
 | Q to ] | The twelve grooves | One for each job, below |
 | A to ' | Drums. *Hand drums*, or holding Shift, swaps the set | Brown |
 | Z to B | Fills | Plum |
